@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using startnow_pebblo.Configurations.Entities;
 using startnow_pebblo.Domain;
+using startnow_pebblo.Configurations.Entities;
 
 namespace startnow_pebblo.Data
 {
@@ -14,5 +16,13 @@ namespace startnow_pebblo.Data
         public DbSet<UserNotification> UserNotification { get; set; } = default!;
         public DbSet<FocusSession> FocusSession { get; set; } = default!;
         public DbSet<CoinTransaction> CoinTransaction { get; set; } = default!;
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.ApplyConfiguration(new TemplateTaskSeed());
+            builder.ApplyConfiguration(new TemplateSubtaskSeed());
+        }
     }
 }

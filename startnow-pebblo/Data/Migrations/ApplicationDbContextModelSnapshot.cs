@@ -494,6 +494,44 @@ namespace startnow_pebblo.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TemplateSubtask");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedBy = "System",
+                            DateCreated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DateUpdated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Microcopy = "Just open them. That is the whole step.",
+                            OrderNo = 1,
+                            TemplateTaskId = 1,
+                            Title = "Open your notes",
+                            UpdatedBy = "System"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedBy = "System",
+                            DateCreated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DateUpdated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Microcopy = "One page only.",
+                            OrderNo = 2,
+                            TemplateTaskId = 1,
+                            Title = "Read one page",
+                            UpdatedBy = "System"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedBy = "System",
+                            DateCreated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DateUpdated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Microcopy = "A rough idea is fine.",
+                            OrderNo = 1,
+                            TemplateTaskId = 2,
+                            Title = "Pick a date and venue",
+                            UpdatedBy = "System"
+                        });
                 });
 
             modelBuilder.Entity("startnow_pebblo.Domain.TemplateTask", b =>
@@ -540,6 +578,34 @@ namespace startnow_pebblo.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TemplateTask");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Category = "Study",
+                            CoinValue = 10,
+                            CreatedBy = "System",
+                            DateCreated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DateUpdated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Details = "Placeholder template for testing.",
+                            EstimatedTime = 60,
+                            Title = "Placeholder: revise one chapter",
+                            UpdatedBy = "System"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Category = "CCA",
+                            CoinValue = 10,
+                            CreatedBy = "System",
+                            DateCreated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DateUpdated = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Details = "Placeholder template for testing.",
+                            EstimatedTime = 90,
+                            Title = "Placeholder: plan a CCA event",
+                            UpdatedBy = "System"
+                        });
                 });
 
             modelBuilder.Entity("startnow_pebblo.Domain.UserNotification", b =>
