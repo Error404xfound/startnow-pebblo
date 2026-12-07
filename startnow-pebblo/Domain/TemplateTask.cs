@@ -19,7 +19,7 @@ namespace startnow_pebblo.Domain
         [Range(5, 500, ErrorMessage = "Please enter a coin value between 5 and 500 coins inclusive")]
         public int CoinValue { get; set; }
 
-        [Range(3, 600, ErrorMessage = "Estimated time must be between 3 and 600 minutes inclusive")]
+        [Range(1, 600, ErrorMessage = "Estimated time must be between 1 and 600 minutes inclusive")]
         public int? EstimatedTime { get; set; }
 
 
