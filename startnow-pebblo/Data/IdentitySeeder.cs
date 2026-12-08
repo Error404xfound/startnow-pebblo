@@ -28,6 +28,7 @@ public static class IdentitySeeder
 
         // STEP 2: create the admin account
         const string adminEmail = "admin@localhost.com";
+        const string displayName = "Albus Esguerra";
 
         var admin = await userManager.FindByEmailAsync(adminEmail);
 
@@ -35,6 +36,7 @@ public static class IdentitySeeder
         {
             admin = new ApplicationUser
             {
+                DisplayName =  displayName,
                 UserName = adminEmail,
                 Email = adminEmail,
                 RegisteredDate = DateTime.UtcNow,
@@ -49,8 +51,7 @@ public static class IdentitySeeder
         // STEP 3: give the admin the Admin role
         if (!await userManager.IsInRoleAsync(admin, "Admin"))
         {
-            var result = await userManager.AddToRoleAsync(
-                admin, "Admin");
+            var result = await userManager.AddToRoleAsync(admin, "Admin");
             EnsureSuccess(result);
         }
     }
