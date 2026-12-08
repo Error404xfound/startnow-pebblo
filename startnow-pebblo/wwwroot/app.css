@@ -112,6 +112,7 @@ h1:focus {
     gap: var(--space-8); /* 8px between icon and label */
     box-shadow: var(--shadow-secondary);
     text-decoration: none;
+    --bs-btn-active-shadow: var(--shadow-secondary);
 }
 
     .btn i {
@@ -169,15 +170,17 @@ h1:focus {
     --bs-btn-active-bg: var(--color-pages);
     --bs-btn-active-border-color: var(--color-destructive);
     box-shadow: 0 4px 4px rgba(194, 73, 36, 0.16);
+    --bs-btn-active-shadow: 0 4px 4px rgba(194, 73, 36, 0.16);
 }
 
 .btn.btn-link {
     box-shadow: none;
     padding: 0;
     text-decoration: underline;
+    --bs-btn-active-shadow: none;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+.btn:focus-visible, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
     box-shadow: 0 0 0 0.1rem var(--color-pages), 0 0 0 0.25rem var(--color-primary-text);
 }
 
