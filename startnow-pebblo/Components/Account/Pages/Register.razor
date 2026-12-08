@@ -6,6 +6,7 @@
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using startnow_pebblo.Data
+@using startnow_pebblo.Domain
 
 @inject UserManager<ApplicationUser> UserManager
 @inject IUserStore<ApplicationUser> UserStore
@@ -15,6 +16,7 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 @inject RoleManager<IdentityRole> RoleManager
+@inject ApplicationDbContext Db
 
 <PageTitle>Register</PageTitle>
 
@@ -87,7 +89,7 @@
         user.RegisteredDate = DateTime.UtcNow;
         var result = await UserManager.CreateAsync(user, Input.Password);
 
-        
+
         if (!result.Succeeded)
         {
             identityErrors = result.Errors;
@@ -104,8 +106,18 @@
         //add the user id as claim when user registers
         await UserManager.AddClaimAsync(user, new System.Security.Claims.Claim("userId", user.Id));
 
-        
-        //TODO: Create default list later
+
+        Db.TaskList.Add(new TaskList
+        {
+            Title = "My List",
+            SortOrder = 0,
+            UserId = user.Id,
+            DateCreated = DateTime.Now,
+            DateUpdated = DateTime.Now,
+            CreatedBy = user.Id,
+            UpdatedBy = user.Id
+        });
+        await Db.SaveChangesAsync();
 
 
         Logger.LogInformation("User created a new account with password.");
