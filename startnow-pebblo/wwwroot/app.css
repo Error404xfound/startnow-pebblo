@@ -19,6 +19,7 @@
     /* Colors: State */
     --color-primary-hover: #C77846;
     --color-primary-active: #AC673D;
+    --color-secondary-hover: rgba(126, 103, 78, 0.16);
     --color-destructive-hover: #AB4020;
     --color-link-hover: #004A91;
     /* Backdrop */
