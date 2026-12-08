@@ -1,0 +1,44 @@
+@page "/cointransactions"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@using startnow_pebblo.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="cointransactions/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.CoinTransaction">
+    <PropertyColumn Property="cointransaction => cointransaction.CoinValue" />
+    <PropertyColumn Property="cointransaction => cointransaction.Type" />
+    <PropertyColumn Property="cointransaction => cointransaction.UserId" />
+    <PropertyColumn Property="cointransaction => cointransaction.User" />
+    <PropertyColumn Property="cointransaction => cointransaction.DateCreated" />
+    <PropertyColumn Property="cointransaction => cointransaction.DateUpdated" />
+    <PropertyColumn Property="cointransaction => cointransaction.CreatedBy" />
+    <PropertyColumn Property="cointransaction => cointransaction.UpdatedBy" />
+
+    <TemplateColumn Context="cointransaction">
+        <a href="@($"cointransactions/edit?id={cointransaction.Id}")">Edit</a> |
+        <a href="@($"cointransactions/details?id={cointransaction.Id}")">Details</a> |
+        <a href="@($"cointransactions/delete?id={cointransaction.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
