@@ -20,7 +20,7 @@
     /* Colors: State */
     --color-primary-hover: #C77846;
     --color-primary-active: #AC673D;
-    --color-secondary-hover: rgba(126, 103, 78, 0.16);
+    --color-secondary-hover: rgba(126, 103, 78, 0.12);
     --color-destructive-hover: #AB4020;
     --color-link-hover: #004A91;
     /* Backdrop */
@@ -40,6 +40,7 @@
     --space-20: 1.25rem;
     --space-24: 1.5rem;
     --space-32: 2rem;
+    --space-40: 2.5rem;
     --space-48: 3rem;
     --space-64: 4rem;
     /* Radius */
