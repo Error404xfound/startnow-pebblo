@@ -1,0 +1,100 @@
+﻿@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (Open)
+{
+    <div class="sheet-backdrop @(closing ? "closing" : "")" @onclick="Close"></div>
+    <div class="sheet @(closing ? "closing" : "")" role="dialog" aria-modal="true" aria-label="@Title" @ref="sheetRef">
+        <div class="sheet-handle-area" @ref="handleRef">
+            <div class="sheet-handle"></div>
+        </div>
+        <div class="sheet-body">
+            @ChildContent
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool Open { get; set; }
+    [Parameter]
+    public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter]
+    public string Title { get; set; } = "";
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; } //holds content of the actual bottom sheet
+
+    //without the refs, JS can't see the C# vars while C# can't touch the HTML elements
+    private ElementReference sheetRef; //lets JS move the sheet up and down upon drag
+    private ElementReference handleRef; //lets JS detect when the handle of the btm sheet is grabbed
+    private IJSObjectReference? module; //lets C# call the js functions for opening and closing the sheet
+    private DotNetObjectReference<BottomSheet>? selfRef; //for js cuz js can't call C# methods directly
+    private bool wasOpen; //remembers the last state so js only runs when Open actually changes
+    private bool closing; //true while the slide down animation plays
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // this basically stops the rest from being called if nothing changed
+        if (Open == wasOpen)
+        {
+            return;
+        }
+        wasOpen = Open;
+
+        // loads js file
+        if (module == null)
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>(
+                "import", "./Components/Shared/BottomSheet.razor.js");
+        }
+
+        if (Open)
+        {
+            selfRef = DotNetObjectReference.Create(this); //makes the wrapper for js to use later when closing
+            await module.InvokeVoidAsync("openSheet", sheetRef, handleRef, selfRef); //calls js function openSheet
+        }
+        else
+        {
+            await module.InvokeVoidAsync("closeSheet");
+            selfRef?.Dispose();
+            selfRef = null; // resets for new btm sheet if called later on
+        }
+    }
+
+    [JSInvokable] //lets js call this method
+    public async Task Close()
+    {
+        if (closing)
+        {
+            return; //stops a double tap from running this twice
+        }
+
+        closing = true; //adds the closing class so the css slide down plays
+        StateHasChanged();
+
+        await Task.Delay(300); //waits for the animation, must match the 0.3s in the css
+
+        closing = false;
+        Open = false;
+        await OpenChanged.InvokeAsync(false); //tells the parent so @bind-Open stays in sync
+    }
+
+
+    // cleans up if the user leaves the page while the sheet is open
+    public async ValueTask DisposeAsync()
+    {
+        if (module != null)
+        {
+            try
+            {
+                await module.InvokeVoidAsync("closeSheet"); 
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // browser connection already closed, nothing to clean up
+            }
+        }
+        selfRef?.Dispose();
+    }
+}

@@ -1,0 +1,113 @@
+﻿.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--color-backdrop);
+    z-index: var(--z-backdrop);
+    animation: backdrop-fade-in 0.3s ease;
+}
+
+.sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 85dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-component);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: var(--z-sheet);
+    animation: sheet-slide-up 0.3s cubic-bezier(0.16, 1, 0.38, 1);
+}
+
+@keyframes sheet-slide-up {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes backdrop-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.sheet.closing {
+    animation: sheet-slide-down 0.3s ease-in-out forwards;
+}
+
+.sheet-backdrop.closing {
+    animation: backdrop-fade-out 0.3s ease forwards;
+}
+
+@keyframes sheet-slide-down {
+    to {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes backdrop-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes sheet-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+.sheet-handle-area {
+    padding: var(--space-16);
+    touch-action: none;
+    cursor: grab;
+}
+
+.sheet-handle {
+    width: 5rem;
+    height: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-secondary-text);
+    margin: 0 auto;
+}
+
+.sheet-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--space-20) var(--space-24);
+}
+
+/* For tablets and desktop: centred dialog, no handle */
+@media (min-width: 768px) {
+    .sheet {
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        width: 30rem;
+        max-width: calc(100% - var(--space-32));
+        border-radius: var(--radius-md) var(--radius-md) var(--radius-md) var(--radius-md);
+        transform: translate(-50%, -50%);
+        animation: none;
+        box-shadow: var(--shadow-primary);
+    }
+
+        .sheet.closing {
+            animation: sheet-fade-out 0.3s ease forwards;
+        }
+
+    .sheet-handle-area {
+        display: none;
+    }
+
+    .sheet-body {
+        padding-top: var(--space-24);
+        scrollbar-width: none;
+    }
+}
