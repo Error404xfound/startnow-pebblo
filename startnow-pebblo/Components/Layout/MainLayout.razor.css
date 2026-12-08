@@ -6,10 +6,18 @@
 
 main {
     flex: 1;
+    padding-bottom: var(--tabbar-height);
 }
 
-.sidebar {
-    background-color: var(--color-component);
+.tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--tabbar-height);
+    z-index: var(--z-tabbar);
+    box-shadow: 0 -2px 0 var(--color-secondary-text);
+    background-color: var(--color-nav);
 }
 
 @media (min-width: 641px) {
@@ -17,28 +25,19 @@ main {
         flex-direction: row;
     }
 
-    .sidebar {
-        width: 250px;
+    main {
+        padding-bottom: 0;
+    }
+
+    .tabbar {
+        width: 248px;
         height: 100vh;
         position: sticky;
         top: 0;
-    }
-
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
-
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
+        right: auto;
+        bottom: auto;
+        flex-shrink: 0;
+        box-shadow: 2px 0 0 var(--color-secondary-text);
     }
 }
 
