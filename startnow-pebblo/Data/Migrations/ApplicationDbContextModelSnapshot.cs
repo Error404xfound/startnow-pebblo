@@ -273,9 +273,11 @@ namespace startnow_pebblo.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("CoinTransaction");
                 });
@@ -320,9 +322,11 @@ namespace startnow_pebblo.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("FocusSession");
                 });
@@ -368,6 +372,8 @@ namespace startnow_pebblo.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TaskItemId");
+
                     b.ToTable("Subtask");
                 });
 
@@ -406,9 +412,6 @@ namespace startnow_pebblo.Migrations
                     b.Property<int>("TaskListId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("TemplateTaskId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -418,6 +421,8 @@ namespace startnow_pebblo.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TaskListId");
 
                     b.ToTable("TaskItem");
                 });
@@ -452,9 +457,11 @@ namespace startnow_pebblo.Migrations
 
                     b.Property<string>("UserId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("TaskList");
                 });
@@ -495,6 +502,8 @@ namespace startnow_pebblo.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TemplateTaskId");
 
                     b.ToTable("TemplateSubtask");
 
@@ -650,6 +659,8 @@ namespace startnow_pebblo.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TaskItemId");
+
                     b.ToTable("UserNotification");
                 });
 
@@ -753,6 +764,83 @@ namespace startnow_pebblo.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.CoinTransaction", b =>
+                {
+                    b.HasOne("startnow_pebblo.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.FocusSession", b =>
+                {
+                    b.HasOne("startnow_pebblo.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.Subtask", b =>
+                {
+                    b.HasOne("startnow_pebblo.Domain.TaskItem", "TaskItem")
+                        .WithMany()
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TaskItem");
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.TaskItem", b =>
+                {
+                    b.HasOne("startnow_pebblo.Domain.TaskList", "TaskList")
+                        .WithMany()
+                        .HasForeignKey("TaskListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TaskList");
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.TaskList", b =>
+                {
+                    b.HasOne("startnow_pebblo.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.TemplateSubtask", b =>
+                {
+                    b.HasOne("startnow_pebblo.Domain.TemplateTask", "TemplateTask")
+                        .WithMany()
+                        .HasForeignKey("TemplateTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TemplateTask");
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.UserNotification", b =>
+                {
+                    b.HasOne("startnow_pebblo.Domain.TaskItem", "TaskItem")
+                        .WithMany()
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TaskItem");
                 });
 #pragma warning restore 612, 618
         }

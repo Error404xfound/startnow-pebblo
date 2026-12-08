@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using startnow_pebblo.Configurations.Entities;
 using startnow_pebblo.Domain;
-using startnow_pebblo.Configurations.Entities;
 
 namespace startnow_pebblo.Data
 {
