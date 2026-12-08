@@ -39,6 +39,11 @@ else
                     <InputCheckbox id="iscompleted" @bind-Value="Subtask.IsCompleted" class="form-check-input" />
                     <ValidationMessage For="() => Subtask.IsCompleted" class="text-danger" />
                 </div>
+                <div class="mb-3">
+                    <label for="orderno" class="form-label">OrderNo:</label>
+                    <InputNumber id="orderno" @bind-Value="Subtask.OrderNo" class="form-control" />
+                    <ValidationMessage For="() => Subtask.OrderNo" class="text-danger" />
+                </div>
                 <button type="submit" class="btn btn-primary">Save</button>
             </EditForm>
         </div>
