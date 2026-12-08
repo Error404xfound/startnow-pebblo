@@ -1,0 +1,68 @@
+@page "/taskitems/details"
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>TaskItem</h2>
+    <hr />
+    @if (taskitem is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@taskitem.Title</dd>
+            <dt class="col-sm-2">Priority</dt>
+            <dd class="col-sm-10">@taskitem.Priority</dd>
+            <dt class="col-sm-2">Deadline</dt>
+            <dd class="col-sm-10">@taskitem.Deadline</dd>
+            <dt class="col-sm-2">EstimatedTime</dt>
+            <dd class="col-sm-10">@taskitem.EstimatedTime</dd>
+            <dt class="col-sm-2">IsCompleted</dt>
+            <dd class="col-sm-10">@taskitem.IsCompleted</dd>
+            <dt class="col-sm-2">CoinValue</dt>
+            <dd class="col-sm-10">@taskitem.CoinValue</dd>
+            <dt class="col-sm-2">TaskListId</dt>
+            <dd class="col-sm-10">@taskitem.TaskListId</dd>
+            <dt class="col-sm-2">TaskList</dt>
+            <dd class="col-sm-10">@taskitem.TaskList</dd>
+            <dt class="col-sm-2">DateCreated</dt>
+            <dd class="col-sm-10">@taskitem.DateCreated</dd>
+            <dt class="col-sm-2">DateUpdated</dt>
+            <dd class="col-sm-10">@taskitem.DateUpdated</dd>
+            <dt class="col-sm-2">CreatedBy</dt>
+            <dd class="col-sm-10">@taskitem.CreatedBy</dd>
+            <dt class="col-sm-2">UpdatedBy</dt>
+            <dd class="col-sm-10">@taskitem.UpdatedBy</dd>
+        </dl>
+        <div>
+            <a href="@($"/taskitems/edit?id={taskitem.Id}")">Edit</a> |
+            <a href="@($"/taskitems")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private TaskItem? taskitem;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        taskitem = await context.TaskItem.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (taskitem is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

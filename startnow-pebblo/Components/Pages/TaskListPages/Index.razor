@@ -1,0 +1,44 @@
+@page "/tasklists"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@using startnow_pebblo.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="tasklists/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.TaskList">
+    <PropertyColumn Property="tasklist => tasklist.Title" />
+    <PropertyColumn Property="tasklist => tasklist.SortOrder" />
+    <PropertyColumn Property="tasklist => tasklist.UserId" />
+    <PropertyColumn Property="tasklist => tasklist.User" />
+    <PropertyColumn Property="tasklist => tasklist.DateCreated" />
+    <PropertyColumn Property="tasklist => tasklist.DateUpdated" />
+    <PropertyColumn Property="tasklist => tasklist.CreatedBy" />
+    <PropertyColumn Property="tasklist => tasklist.UpdatedBy" />
+
+    <TemplateColumn Context="tasklist">
+        <a href="@($"tasklists/edit?id={tasklist.Id}")">Edit</a> |
+        <a href="@($"tasklists/details?id={tasklist.Id}")">Details</a> |
+        <a href="@($"tasklists/delete?id={tasklist.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

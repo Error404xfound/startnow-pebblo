@@ -1,0 +1,99 @@
+@page "/taskitems/delete"
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>TaskItem</h2>
+    <hr />
+    @if (taskitem is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@taskitem.Title</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Priority</dt>
+            <dd class="col-sm-10">@taskitem.Priority</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Deadline</dt>
+            <dd class="col-sm-10">@taskitem.Deadline</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">EstimatedTime</dt>
+            <dd class="col-sm-10">@taskitem.EstimatedTime</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">IsCompleted</dt>
+            <dd class="col-sm-10">@taskitem.IsCompleted</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">CoinValue</dt>
+            <dd class="col-sm-10">@taskitem.CoinValue</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">TaskListId</dt>
+            <dd class="col-sm-10">@taskitem.TaskListId</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">TaskList</dt>
+            <dd class="col-sm-10">@taskitem.TaskList</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">DateCreated</dt>
+            <dd class="col-sm-10">@taskitem.DateCreated</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">DateUpdated</dt>
+            <dd class="col-sm-10">@taskitem.DateUpdated</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">CreatedBy</dt>
+            <dd class="col-sm-10">@taskitem.CreatedBy</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">UpdatedBy</dt>
+            <dd class="col-sm-10">@taskitem.UpdatedBy</dd>
+        </dl>
+        <EditForm method="post" Model="taskitem" OnValidSubmit="DeleteTaskItem" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(taskitem is null)">Delete</button> |
+            <a href="/taskitems">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private TaskItem? taskitem;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        taskitem = await context.TaskItem.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (taskitem is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    private async Task DeleteTaskItem()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.TaskItem.Remove(taskitem!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/taskitems");
+    }
+}
