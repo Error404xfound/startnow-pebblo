@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using startnow_pebblo.Data;
+using System.ComponentModel.DataAnnotations;
+using startnow_pebblo.Data;
 
 namespace startnow_pebblo.Domain
 {
@@ -22,5 +24,6 @@ namespace startnow_pebblo.Domain
         public SessionType Status { get; set; }
 
         public string UserId { get; set; }
+        public ApplicationUser User { get; set; }
     }
 }

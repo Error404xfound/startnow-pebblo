@@ -13,5 +13,6 @@ namespace startnow_pebblo.Domain
 
         public int OrderNo { get; set; }
         public int TemplateTaskId { get; set; }
+        public TemplateTask TemplateTask { get; set; }
     }
 }

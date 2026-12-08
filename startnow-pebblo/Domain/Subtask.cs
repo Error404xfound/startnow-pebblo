@@ -17,5 +17,6 @@ namespace startnow_pebblo.Domain
         public int OrderNo { get; set; }
 
         public int TaskItemId { get; set; }
+        public TaskItem TaskItem { get; set; }
     }
 }

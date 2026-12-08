@@ -1,4 +1,6 @@
-﻿namespace startnow_pebblo.Domain
+﻿using startnow_pebblo.Data;
+
+namespace startnow_pebblo.Domain
 {
     public class CoinTransaction : BaseDomainModel
     {
@@ -8,5 +10,6 @@
         public CoinTransactionType Type { get; set; }
 
         public string UserId { get; set; }
+        public ApplicationUser User { get; set; }
     }
 }

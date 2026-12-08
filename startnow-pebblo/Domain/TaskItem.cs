@@ -21,8 +21,6 @@ namespace startnow_pebblo.Domain
         public int CoinValue { get; set; }
 
         public int TaskListId { get; set; }
-
-        // This is optional. Only tasks which have been copied from the task templates have this 
-        public int? TemplateTaskId { get; set; }
+        public TaskList TaskList { get; set; }
     }
 }
