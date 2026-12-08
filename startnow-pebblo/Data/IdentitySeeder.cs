@@ -28,7 +28,7 @@ public static class IdentitySeeder
 
         // STEP 2: create the admin account
         const string adminEmail = "admin@localhost.com";
-        const string displayName = "Albus Esguerra";
+        const string displayName = "Admin";
 
         var admin = await userManager.FindByEmailAsync(adminEmail);
 
