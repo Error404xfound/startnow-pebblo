@@ -67,8 +67,19 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 
 h1 {
-    font-size: 2rem;
+    font-size: 2.25rem;
     font-weight: 700;
+    line-height: 2.5rem;
+}
+
+h2 {
+    font-size: 1.75rem;
+    line-height: 2rem;
+}
+
+h3 {
+    font-size: 1.5rem;
+    line-height: 1.75rem;
 }
 
 a, .btn-link {
@@ -188,7 +199,7 @@ h1:focus {
     }
 
     .form-control:focus {
-        color: var(--color-primary-text)
+        color: var(--color-primary-text);
     }
 
 .form-check-input:checked {
