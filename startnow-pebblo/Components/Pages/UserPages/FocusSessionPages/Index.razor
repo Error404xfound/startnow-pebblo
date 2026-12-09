@@ -16,18 +16,7 @@
 </p>
 
 <QuickGrid Class="table" Items="context.FocusSession">
-    <PropertyColumn Property="focussession => focussession.StartTime" />
-    <PropertyColumn Property="focussession => focussession.EndTime" />
-    <PropertyColumn Property="focussession => focussession.GoalTime" />
-    <PropertyColumn Property="focussession => focussession.OriginalDuration" />
-    <PropertyColumn Property="focussession => focussession.RecordedDuration" />
-    <PropertyColumn Property="focussession => focussession.Status" />
-    <PropertyColumn Property="focussession => focussession.UserId" />
-    <PropertyColumn Property="focussession => focussession.User" />
-    <PropertyColumn Property="focussession => focussession.DateCreated" />
-    <PropertyColumn Property="focussession => focussession.DateUpdated" />
-    <PropertyColumn Property="focussession => focussession.CreatedBy" />
-    <PropertyColumn Property="focussession => focussession.UpdatedBy" />
+   
 
     <TemplateColumn Context="focussession">
         <a href="@($"focussessions/edit?id={focussession.Id}")">Edit</a> |

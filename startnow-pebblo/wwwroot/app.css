@@ -21,6 +21,7 @@
     --color-primary-hover: #C77846;
     --color-primary-active: #AC673D;
     --color-secondary-hover: rgba(126, 103, 78, 0.12);
+    --color-secondary-active: rgba(126, 103, 78, 0.32);
     --color-destructive-hover: #AB4020;
     --color-link-hover: #004A91;
     /* Backdrop */
@@ -39,6 +40,7 @@
     --space-16: 1rem;
     --space-20: 1.25rem;
     --space-24: 1.5rem;
+    --space-28: 1.75rem;
     --space-32: 2rem;
     --space-40: 2.5rem;
     --space-48: 3rem;
@@ -64,6 +66,7 @@ html, body {
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
+    margin: 0;
     font-family: var(--font-heading);
     font-weight: 600;
 }
@@ -84,6 +87,13 @@ h3 {
     line-height: 1.75rem;
 }
 
+p {
+    color: var(--color-secondary-text);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    margin: 0;
+}
+
 a, .btn-link {
     color: var(--color-link);
     text-decoration: underline;
@@ -92,6 +102,7 @@ a, .btn-link {
     a:hover, .btn-link:hover {
         color: var(--color-link-hover);
     }
+
 
 .content {
     padding-top: 1.1rem;
@@ -124,6 +135,7 @@ h1:focus {
 
 .btn-wide {
     --bs-btn-border-radius: var(--radius-lg);
+    width: 100%;
 }
 
 .btn-primary {
@@ -143,10 +155,10 @@ h1:focus {
     --bs-btn-bg: var(--color-component);
     --bs-btn-border-color: var(--color-secondary-text);
     --bs-btn-hover-color: var(--color-secondary-text);
-    --bs-btn-hover-bg: var(--color-pages);
+    --bs-btn-hover-bg: var(--color-secondary-hover);
     --bs-btn-hover-border-color: var(--color-secondary-text);
     --bs-btn-active-color: var(--color-secondary-text);
-    --bs-btn-active-bg: var(--color-pages);
+    --bs-btn-active-bg: var(--color-secondary-active);
     --bs-btn-active-border-color: var(--color-secondary-text);
 }
 

@@ -1,0 +1,28 @@
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    color: var(--color-primary-text);
+    text-decoration: none;
+}
+
+    .brand ::deep .brand-logo {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+@media (min-width: 641px) {
+    .brand {
+        font-size: 1.5rem;
+        line-height: 1.75rem;
+    }
+
+        .brand ::deep .brand-logo {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+}
