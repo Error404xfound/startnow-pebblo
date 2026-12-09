@@ -1,0 +1,20 @@
+/* CSS for HomeHeader component */
+.home-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin: var(--space-28) 0;
+    align-items: flex-end;
+    gap: var(--space-8);
+}
+
+.greeting {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+    .greeting p {
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }

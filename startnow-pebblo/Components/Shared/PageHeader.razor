@@ -1,0 +1,10 @@
+﻿<header class="page-header">
+    <h1>
+        @Title
+    </h1>
+    <CoinBalance Coins="0" /> 
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; }
+}
