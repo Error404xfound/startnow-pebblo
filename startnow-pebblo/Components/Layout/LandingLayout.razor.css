@@ -1,0 +1,18 @@
+/* CSS for LandingLayout component */
+.landing {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.landing-header {
+    padding: var(--space-16) var(--space-20);
+    background-color: var(--color-nav);
+    box-shadow: 0 2px 0 var(--color-secondary-text);
+}
+
+.landing-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
