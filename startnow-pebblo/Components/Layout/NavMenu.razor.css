@@ -6,7 +6,7 @@
     background-color: var(--color-nav);
 }
 
-.brand {
+.brand-wrap {
     display: none;
 }
 
@@ -79,24 +79,10 @@
         overflow-y: auto;
     }
 
-    .brand {
-        display: flex;
-        align-items: center;
-        gap: var(--space-8);
+    .brand-wrap {
+        display: block;
         padding: var(--space-32) var(--space-24) 0;
-        font-family: var(--font-heading);
-        font-size: 1.5rem;
-        font-weight: 600;
-        line-height: 1.75rem;
-        color: var(--color-primary-text);
-        text-decoration: none;
     }
-
-    .brand ::deep .brand-logo {
-        width: 2.5rem;
-        height: 2.5rem;
-    }
-
 
     .nav-list {
         flex-direction: column;
