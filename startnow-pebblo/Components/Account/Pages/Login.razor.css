@@ -1,0 +1,52 @@
+/* CSS for Login component */
+.login-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-16);
+    flex: 1;
+    width: 100%;
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 0 var(--space-20);
+}
+
+    .login-section ::deep .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-28);
+    }
+
+.login-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+}
+
+
+    .login-main h1 {
+        margin: 0;
+    }
+
+.login-switch {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+}
+
+
+
+    .login-switch p {
+        color: var(--color-secondary-text);
+    }
+
+    .login-switch a {
+        font-weight: 600;
+    }
+
+    .forget-password,
+    .login-switch p,
+    .login-switch a {
+        font-size: 0.875rem;
+        line-height: 1rem;
+    }
