@@ -40,6 +40,7 @@
     --space-16: 1rem;
     --space-20: 1.25rem;
     --space-24: 1.5rem;
+    --space-28: 1.75rem;
     --space-32: 2rem;
     --space-40: 2.5rem;
     --space-48: 3rem;
@@ -65,6 +66,7 @@ html, body {
 }
 
 h1, h2, h3, h4, h5, h6, .font-heading {
+    margin: 0;
     font-family: var(--font-heading);
     font-weight: 600;
 }
@@ -85,6 +87,13 @@ h3 {
     line-height: 1.75rem;
 }
 
+p {
+    color: var(--color-secondary-text);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    margin: 0;
+}
+
 a, .btn-link {
     color: var(--color-link);
     text-decoration: underline;
@@ -93,6 +102,7 @@ a, .btn-link {
     a:hover, .btn-link:hover {
         color: var(--color-link-hover);
     }
+
 
 .content {
     padding-top: 1.1rem;
