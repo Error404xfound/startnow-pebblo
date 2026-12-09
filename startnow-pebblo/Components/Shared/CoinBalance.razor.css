@@ -1,0 +1,19 @@
+/* CSS for CoinBalance component */
+.balance {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8);
+    color: var(--color-primary-text);
+}
+
+i {
+    font-size: 1.5rem;
+}
+
+.balance span {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.5rem;
+}

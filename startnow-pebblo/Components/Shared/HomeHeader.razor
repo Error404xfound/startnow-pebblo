@@ -1,0 +1,14 @@
+﻿<header class="home-header">
+    <div class="greeting">
+        <p>Welcome,</p>
+        <h1>
+            @DisplayName
+        </h1>
+    </div>
+    
+    <CoinBalance Coins="0" />
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string DisplayName { get; set; }
+}
