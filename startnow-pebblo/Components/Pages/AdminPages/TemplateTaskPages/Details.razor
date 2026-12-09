@@ -1,0 +1,62 @@
+@page "/templatetasks/details"
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>TemplateTask</h2>
+    <hr />
+    @if (templatetask is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@templatetask.Title</dd>
+            <dt class="col-sm-2">Details</dt>
+            <dd class="col-sm-10">@templatetask.Details</dd>
+            <dt class="col-sm-2">Category</dt>
+            <dd class="col-sm-10">@templatetask.Category</dd>
+            <dt class="col-sm-2">CoinValue</dt>
+            <dd class="col-sm-10">@templatetask.CoinValue</dd>
+            <dt class="col-sm-2">EstimatedTime</dt>
+            <dd class="col-sm-10">@templatetask.EstimatedTime</dd>
+            <dt class="col-sm-2">DateCreated</dt>
+            <dd class="col-sm-10">@templatetask.DateCreated</dd>
+            <dt class="col-sm-2">DateUpdated</dt>
+            <dd class="col-sm-10">@templatetask.DateUpdated</dd>
+            <dt class="col-sm-2">CreatedBy</dt>
+            <dd class="col-sm-10">@templatetask.CreatedBy</dd>
+            <dt class="col-sm-2">UpdatedBy</dt>
+            <dd class="col-sm-10">@templatetask.UpdatedBy</dd>
+        </dl>
+        <div>
+            <a href="@($"/templatetasks/edit?id={templatetask.Id}")">Edit</a> |
+            <a href="@($"/templatetasks")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private TemplateTask? templatetask;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        templatetask = await context.TemplateTask.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (templatetask is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

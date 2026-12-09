@@ -1,92 +1,64 @@
-﻿@implements IDisposable
+﻿<nav class="nav-menu" aria-label="Main Navigation">
+    <a class="brand" href="">
+        <img class="brand-logo" src="favicon.png" alt="" />
+        <span>Pebblo</span>
+    </a>
 
-@inject NavigationManager NavigationManager
-
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">startnow-pebblo</a>
-    </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
+    <div class="nav-list">
+        <div class="nav-item">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                <i class="ph-duotone ph-house icon-inactive" aria-hidden="true"></i>
+                <i class="ph-fill ph-house icon-active" aria-hidden="true"></i>
+                <span class="nav-label">Home</span>
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
+        <div class="nav-item">
+            <NavLink class="nav-link" href="focussessions">
+                <i class="ph-duotone ph-timer icon-inactive" aria-hidden="true"></i>
+                <i class="ph-fill ph-timer icon-active" aria-hidden="true"></i>
+                <span class="nav-label">Focus</span>
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+        <div class="nav-item">
+            <NavLink class="nav-link" href="journey">
+                <i class="ph-duotone ph-compass icon-inactive" aria-hidden="true"></i>
+                <i class="ph-fill ph-compass icon-active" aria-hidden="true"></i>
+                <span class="nav-label">Journey</span>
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
+        <div class="nav-item">
+            <NavLink class="nav-link" href="updates">
+                <i class="ph-duotone ph-bell icon-inactive" aria-hidden="true"></i>
+                <i class="ph-fill ph-bell icon-active" aria-hidden="true"></i>
+                <span class="nav-label">Updates</span>
             </NavLink>
         </div>
 
-        <AuthorizeView>
-            <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <form action="Account/Logout" method="post">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <button type="submit" class="nav-link">
-                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
-                        </button>
-                    </form>
-                </div>
-            </Authorized>
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Register">
-                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
-                    </NavLink>
-                </div>
-            </NotAuthorized>
-        </AuthorizeView>
-    </nav>
-</div>
+        <div class="nav-item">
+            <NavLink class="nav-link" href="Account/Manage">
+                <i class="ph-duotone ph-user-circle icon-inactive" aria-hidden="true"></i>
+                <i class="ph-fill ph-user-circle icon-active" aria-hidden="true"></i>
+                <span class="nav-label">Profile</span>
+            </NavLink>
+        </div>
 
-@code {
-    private string? currentUrl;
+        <div class="nav-item">
+            <NavLink class="nav-link" href="templatetasks">
+                <i class="ph-duotone ph-notepad icon-inactive" aria-hidden="true"></i>
+                <i class="ph-fill ph-notepad icon-active" aria-hidden="true"></i>
+                <span class="nav-label">Templates</span>
+            </NavLink>
+        </div>
 
-    protected override void OnInitialized()
-    {
-        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
-        NavigationManager.LocationChanged += OnLocationChanged;
-    }
-
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-    {
-        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
-        StateHasChanged();
-    }
-
-    public void Dispose()
-    {
-        NavigationManager.LocationChanged -= OnLocationChanged;
-    }
-}
-
+        <div class="nav-item">
+            <NavLink class="nav-link" href="accounts">
+                <i class="ph-duotone ph-users icon-inactive" aria-hidden="true"></i>
+                <i class="ph-fill ph-users icon-active" aria-hidden="true"></i>
+                <span class="nav-label">Accounts</span>
+            </NavLink>
+        </div>
+    </div>
+</nav>

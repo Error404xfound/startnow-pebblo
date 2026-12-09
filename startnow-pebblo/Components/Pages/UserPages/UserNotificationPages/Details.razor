@@ -1,0 +1,64 @@
+@page "/usernotifications/details"
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>UserNotification</h2>
+    <hr />
+    @if (usernotification is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">Title</dt>
+            <dd class="col-sm-10">@usernotification.Title</dd>
+            <dt class="col-sm-2">Type</dt>
+            <dd class="col-sm-10">@usernotification.Type</dd>
+            <dt class="col-sm-2">NotifyTime</dt>
+            <dd class="col-sm-10">@usernotification.NotifyTime</dd>
+            <dt class="col-sm-2">IsRead</dt>
+            <dd class="col-sm-10">@usernotification.IsRead</dd>
+            <dt class="col-sm-2">TaskItemId</dt>
+            <dd class="col-sm-10">@usernotification.TaskItemId</dd>
+            <dt class="col-sm-2">TaskItem</dt>
+            <dd class="col-sm-10">@usernotification.TaskItem</dd>
+            <dt class="col-sm-2">DateCreated</dt>
+            <dd class="col-sm-10">@usernotification.DateCreated</dd>
+            <dt class="col-sm-2">DateUpdated</dt>
+            <dd class="col-sm-10">@usernotification.DateUpdated</dd>
+            <dt class="col-sm-2">CreatedBy</dt>
+            <dd class="col-sm-10">@usernotification.CreatedBy</dd>
+            <dt class="col-sm-2">UpdatedBy</dt>
+            <dd class="col-sm-10">@usernotification.UpdatedBy</dd>
+        </dl>
+        <div>
+            <a href="@($"/usernotifications/edit?id={usernotification.Id}")">Edit</a> |
+            <a href="@($"/usernotifications")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private UserNotification? usernotification;
+
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        usernotification = await context.UserNotification.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (usernotification is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

@@ -1,0 +1,116 @@
+@page "/templatetasks/edit"
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>TemplateTask</h2>
+<hr />
+@if (TemplateTask is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="TemplateTask" OnValidSubmit="UpdateTemplateTask" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="TemplateTask.Id" value="@TemplateTask.Id" />
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="title" class="form-label">Title:</label>
+                    <InputText id="title" @bind-Value="TemplateTask.Title" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => TemplateTask.Title" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="details" class="form-label">Details:</label>
+                    <InputText id="details" @bind-Value="TemplateTask.Details" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => TemplateTask.Details" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="category" class="form-label">Category:</label>
+                    <InputText id="category" @bind-Value="TemplateTask.Category" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => TemplateTask.Category" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="coinvalue" class="form-label">CoinValue:</label>
+                    <InputNumber id="coinvalue" @bind-Value="TemplateTask.CoinValue" class="form-control" />
+                    <ValidationMessage For="() => TemplateTask.CoinValue" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="estimatedtime" class="form-label">EstimatedTime:</label>
+                    <InputNumber id="estimatedtime" @bind-Value="TemplateTask.EstimatedTime" class="form-control" />
+                    <ValidationMessage For="() => TemplateTask.EstimatedTime" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/templatetasks">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private TemplateTask? TemplateTask { get; set; }
+
+    [PersistentState]
+    public TemplateTask? TemplateTaskState { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        TemplateTask ??= TemplateTaskState ??= await context.TemplateTask.FirstOrDefaultAsync(m => m.Id == Id);
+
+        if (TemplateTask is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateTemplateTask()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(TemplateTask!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!TemplateTaskExists(TemplateTask!.Id))
+            {
+                NavigationManager.NotFound();
+                return;
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/templatetasks");
+    }
+
+    private bool TemplateTaskExists(int id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.TemplateTask.Any(e => e.Id == id);
+    }
+}

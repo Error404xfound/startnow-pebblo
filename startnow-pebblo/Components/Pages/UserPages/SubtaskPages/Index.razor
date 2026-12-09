@@ -1,0 +1,46 @@
+@page "/subtasks"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@using startnow_pebblo.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="subtasks/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Subtask">
+    <PropertyColumn Property="subtask => subtask.Title" />
+    <PropertyColumn Property="subtask => subtask.Microcopy" />
+    <PropertyColumn Property="subtask => subtask.IsCompleted" />
+    <PropertyColumn Property="subtask => subtask.OrderNo" />
+    <PropertyColumn Property="subtask => subtask.TaskItemId" />
+    <PropertyColumn Property="subtask => subtask.TaskItem" />
+    <PropertyColumn Property="subtask => subtask.DateCreated" />
+    <PropertyColumn Property="subtask => subtask.DateUpdated" />
+    <PropertyColumn Property="subtask => subtask.CreatedBy" />
+    <PropertyColumn Property="subtask => subtask.UpdatedBy" />
+
+    <TemplateColumn Context="subtask">
+        <a href="@($"subtasks/edit?id={subtask.Id}")">Edit</a> |
+        <a href="@($"subtasks/details?id={subtask.Id}")">Details</a> |
+        <a href="@($"subtasks/delete?id={subtask.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

@@ -1,0 +1,48 @@
+@page "/focussessions"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@using startnow_pebblo.Data
+@implements IAsyncDisposable
+@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="focussessions/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.FocusSession">
+    <PropertyColumn Property="focussession => focussession.StartTime" />
+    <PropertyColumn Property="focussession => focussession.EndTime" />
+    <PropertyColumn Property="focussession => focussession.GoalTime" />
+    <PropertyColumn Property="focussession => focussession.OriginalDuration" />
+    <PropertyColumn Property="focussession => focussession.RecordedDuration" />
+    <PropertyColumn Property="focussession => focussession.Status" />
+    <PropertyColumn Property="focussession => focussession.UserId" />
+    <PropertyColumn Property="focussession => focussession.User" />
+    <PropertyColumn Property="focussession => focussession.DateCreated" />
+    <PropertyColumn Property="focussession => focussession.DateUpdated" />
+    <PropertyColumn Property="focussession => focussession.CreatedBy" />
+    <PropertyColumn Property="focussession => focussession.UpdatedBy" />
+
+    <TemplateColumn Context="focussession">
+        <a href="@($"focussessions/edit?id={focussession.Id}")">Edit</a> |
+        <a href="@($"focussessions/details?id={focussession.Id}")">Details</a> |
+        <a href="@($"focussessions/delete?id={focussession.Id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private ApplicationDbContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
