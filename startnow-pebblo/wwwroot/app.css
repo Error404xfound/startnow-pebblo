@@ -125,6 +125,7 @@ h1:focus {
 
 .btn-wide {
     --bs-btn-border-radius: var(--radius-lg);
+    width: 100%;
 }
 
 .btn-primary {
