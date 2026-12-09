@@ -1,0 +1,50 @@
+/* CSS for Register component */
+/* CSS for Login component */
+.sign-up-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-16);
+    flex: 1;
+    width: 100%;
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 0 var(--space-20);
+}
+
+    .sign-up-section ::deep .sign-up-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-28);
+    }
+
+.sign-up-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+}
+
+
+    .sign-up-main h1 {
+        margin: 0;
+    }
+
+.sign-up-switch {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+}
+
+    .sign-up-switch p {
+        color: var(--color-secondary-text);
+    }
+
+    .sign-up-switch a {
+        font-weight: 600;
+    }
+
+    .sign-up-switch p,
+    .sign-up-switch a {
+        font-size: 0.875rem;
+        line-height: 1rem;
+    }
