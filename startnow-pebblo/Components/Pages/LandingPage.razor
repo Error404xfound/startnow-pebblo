@@ -3,11 +3,31 @@
 <PageTitle>Pebblo</PageTitle>
 
 <header>
-  
+    <Brand />
 </header>
 
 <section class="hero">
+    <div class="intro">
+        <img class="mascot" src="mascot/pebblo-happy.svg" alt="Pebblo the mascot, smiling" />
+        <div class="intro-text">
+            <h1>Hi, I'm Pebblo</h1>
+            <p>
+                Your task manager for getting things started. <br>
+                Projects? Chores? I've got your back!
+            </p>
+        </div>
+    </div>
 
+    <div class="actions">
+        <button class="btn btn-wide btn-primary" href="Account/Register">
+            <i class="ph-duotone ph-user-circle-plus" aria-hidden="true"></i>
+            <span>Sign up</span>
+        </button>
+        <button class="btn btn-wide btn-secondary" href="Account/Login">
+            <i class="ph-duotone ph-sign-in" aria-hidden="true"></i>
+            <span>Log in</span>
+        </button>
+    </div>
 </section>
 
 @code {
