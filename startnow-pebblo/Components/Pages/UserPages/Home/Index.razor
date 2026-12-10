@@ -40,6 +40,8 @@
                 </div>
             </div>
         </section>
+
+        <AddTaskListSheet @bind-Open="addSheetOpen" OnSave="AddListAsync"></AddTaskListSheet>
     }
    
 }
@@ -83,6 +85,23 @@
     private void SelectList(TaskList list)
     {
         selectedList = list;
+    }
+
+    private async Task AddListAsync(TaskList newList)
+    {
+        using var context = DbFactory.CreateDbContext();
+        newList.UserId = userId!;
+        newList.SortOrder = taskLists.Max(l => l.SortOrder) + 1;
+        newList.CreatedBy = userId;
+        newList.UpdatedBy = userId;
+        newList.DateCreated = DateTime.Now;
+        newList.DateUpdated = DateTime.Now;
+
+        context.Add(newList);
+        await context.SaveChangesAsync();
+
+        await LoadListAsync();
+        selectedList = taskLists.First(l => l.Id == newList.Id);
     }
 
     private void OpenAddTaskListSheet()
