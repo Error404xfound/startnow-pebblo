@@ -1,6 +1,6 @@
 ﻿<header class="home-header">
     <div class="greeting">
-        <p>Welcome,</p>
+        <p>@GetGreeting()</p>
         <h1>
             @DisplayName
         </h1>
@@ -11,4 +11,22 @@
 
 @code {
     [Parameter, EditorRequired] public string DisplayName { get; set; }
+
+    private string GetGreeting()
+    {
+        var hour = DateTime.Now.Hour;
+
+        if (hour < 12)
+        {
+            return "Good morning,";
+        }
+        else if (hour < 18)
+        {
+            return "Good afternoon";    
+        }
+        else
+        {
+            return "Good evening,";    
+        }
+    }
 }
