@@ -1,0 +1,10 @@
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Sort by">
+    <h2>Sort by</h2>
+</BottomSheet>
+
+@code {
+    [Parameter] public bool Open { get; set;}
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    private BottomSheet sheet;
+}

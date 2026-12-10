@@ -1,0 +1,158 @@
+﻿@page "/home"
+@rendermode InteractiveServer
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using startnow_pebblo.Components.Pages.UserPages.Home.TaskListSheets
+
+<PageTitle>Home</PageTitle>
+<HomeHeader DisplayName="Albus" />
+
+@if (isDataLoaded)
+{
+    <div class="list-tabs" role="tablist" aria-label="Task lists">
+        @foreach (var list in taskLists)
+        {
+            bool isActive = list.Id == selectedList?.Id;
+            <button type="button" role="tab" class="list-tab @(isActive ? "active" : "")" aria-selected="@(isActive ? "true" : "false")"
+                    @onclick="() => SelectList(list)">
+                @list.Title
+            </button>
+        }
+        <button type="button" class="list-new" @onclick="OpenAddTaskListSheet">
+            <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
+            New list
+        </button>
+    </div>
+
+    @if (selectedList != null)
+    {
+        <section class="list-section">
+            <div class="list-header">
+                <h2 class="list-heading">@selectedList.Title</h2>
+                <div class="list-actions">
+                    <button type="button" class="icon-btn" aria-label="Filter list" @onclick="OpenFilterTaskListSheet">
+                        <i class="ph-duotone ph-funnel"></i>
+                    </button>
+                    <button type="button" class="icon-btn" aria-label="Sort list" @onclick="OpenSortTaskListSheet">
+                        <i class="ph-duotone ph-arrows-down-up"></i>
+                    </button>
+                    <button type="button" class="icon-btn" aria-label="List options" @onclick="OpenOptionsTaskListSheet">
+                        <i class="ph-duotone ph-dots-three-outline-vertical"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync" OnDelete="DeleteListAsync"></OptionsTaskListSheet>
+        <FilterTaskListSheet @bind-Open="filterTaskListSheetOpen"></FilterTaskListSheet>
+        <SortTaskListSheet @bind-Open="sortTaskListSheetOpen"></SortTaskListSheet>
+    }
+
+    <AddTaskListSheet @bind-Open="addTaskListSheetOpen" OnSave="AddListAsync"></AddTaskListSheet>
+}
+
+@code {
+    private List<TaskList> taskLists = new();
+    private TaskList? selectedList;
+    private string? userId;
+    private bool isDataLoaded;
+
+    private bool filterTaskListSheetOpen;
+    private bool sortTaskListSheetOpen;
+    private bool optionsTaskListSheetOpen;
+    private bool addTaskListSheetOpen;
+  
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userIdClaim = user.FindFirst("userId");
+        if (userIdClaim != null)
+        {
+            userId = userIdClaim.Value;
+        }
+
+        await LoadListAsync();
+        selectedList = taskLists.FirstOrDefault();
+        isDataLoaded = true;
+    }
+
+    private async Task LoadListAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        taskLists = await context.TaskList
+            .AsNoTracking()
+            .Where(l => l.UserId == userId)
+            .OrderBy(l => l.SortOrder)
+            .ToListAsync();
+    }
+
+    private void SelectList(TaskList list)
+    {
+        selectedList = list;
+    }
+
+    private async Task AddListAsync(TaskList newList)
+    {
+        using var context = DbFactory.CreateDbContext();
+        newList.UserId = userId!;
+        newList.SortOrder = taskLists.Select(l => l.SortOrder).DefaultIfEmpty(0).Max() + 1;
+        newList.CreatedBy = userId;
+        newList.UpdatedBy = userId;
+        newList.DateCreated = DateTime.Now;
+        newList.DateUpdated = DateTime.Now;
+
+        context.Add(newList);
+        await context.SaveChangesAsync();
+
+        await LoadListAsync();
+        selectedList = taskLists.First(l => l.Id == newList.Id);
+    }
+
+    private async Task DeleteListAsync(int listId)
+    {
+        using var context = DbFactory.CreateDbContext();   
+        //TODO: Add guard against deleting list if it is the last one in the future
+        var list = await context.TaskList.FirstAsync(l => l.Id == listId && l.UserId == userId);
+
+        context.Remove(list);
+        await context.SaveChangesAsync();
+
+        await LoadListAsync();
+        selectedList = taskLists.FirstOrDefault();
+    }
+
+    private async Task RenameListAsync(TaskList editedList)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var list = await context.TaskList.FirstAsync(l => l.Id == editedList.Id && l.UserId == userId);
+        list.Title = editedList.Title;
+        list.DateUpdated = DateTime.Now;
+        list.UpdatedBy = userId;
+        await context.SaveChangesAsync();
+
+        await LoadListAsync();
+        selectedList = taskLists.First(l => l.Id == list.Id);
+    }
+
+    private void OpenAddTaskListSheet()
+    {
+        addTaskListSheetOpen = true;
+    }
+
+    private void OpenFilterTaskListSheet()
+    {
+        filterTaskListSheetOpen = true;
+    }
+
+    private void OpenSortTaskListSheet()
+    {
+        sortTaskListSheetOpen = true;
+    }
+
+    private void OpenOptionsTaskListSheet()
+    {
+        optionsTaskListSheetOpen = true;
+    }
+}

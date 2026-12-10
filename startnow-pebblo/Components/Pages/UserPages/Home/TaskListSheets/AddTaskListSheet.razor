@@ -1,0 +1,36 @@
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="New list">
+    <EditForm Model="newList" OnValidSubmit="SaveAsync" class="sheet-form">
+        <DataAnnotationsValidator />
+        <div class="sheet-field">
+            <InputText class="sheet-input" @bind-Value="newList.Title" placeholder="e.g. Project, Chores" maxlength="50" enterkeyhint="done" />
+            <ValidationMessage For="() => newList.Title" />
+        </div>
+    </EditForm>
+</BottomSheet>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public EventCallback<TaskList> OnSave { get; set; }
+
+    private BottomSheet sheet;
+    private TaskList newList = new();
+    private bool saving;
+
+
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;    
+        }
+
+        saving = true;
+        await OnSave.InvokeAsync(newList);
+        await sheet.Close();
+
+        newList = new();
+        saving = false;
+    }
+}

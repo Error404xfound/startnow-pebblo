@@ -1,0 +1,7 @@
+/* CSS for OptionsTaskListSheet component */
+.list-btns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-20);
+}
