@@ -4,7 +4,7 @@
 
 @code {
     [Parameter] public bool Open { get; set;}
-    [Parameter] public EventCallback<bool> { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
 
     private BottomSheet sheet;
 }
