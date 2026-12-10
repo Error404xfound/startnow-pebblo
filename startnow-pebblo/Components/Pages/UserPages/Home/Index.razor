@@ -58,10 +58,9 @@
 
     private bool filterTaskListSheetOpen;
     private bool sortTaskListSheetOpen;
-    private bool editTaskListSheetOpen;
     private bool optionsTaskListSheetOpen;
     private bool addTaskListSheetOpen;
-    private TaskList editingList = new();
+  
 
     protected override async Task OnInitializedAsync()
     {
@@ -155,10 +154,5 @@
     private void OpenOptionsTaskListSheet()
     {
         optionsTaskListSheetOpen = true;
-    }
-
-    private void OpenEditTaskListSheet()
-    {
-        editTaskListSheetOpen = true;
     }
 }
