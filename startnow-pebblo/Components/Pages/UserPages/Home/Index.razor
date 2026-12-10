@@ -41,6 +41,8 @@
                 </div>
             </div>
         </section>
+
+        <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync"></OptionsTaskListSheet>
     }
 
     <AddTaskListSheet @bind-Open="addTaskListSheetOpen" OnSave="AddListAsync"></AddTaskListSheet>
@@ -120,7 +122,7 @@
     private async Task RenameListAsync(TaskList editedList)
     {
         using var context = DbFactory.CreateDbContext();
-        var list = await context.TaskList.FirstAsync(l => l.Id == editedList.Id && l.UserId == editedList.UserId);
+        var list = await context.TaskList.FirstAsync(l => l.Id == editedList.Id && l.UserId == userId);
         list.Title = editedList.Title;
         list.DateUpdated = DateTime.Now;
         list.UpdatedBy = userId;
