@@ -1,7 +1,5 @@
 @page "/focussessions/details"
-@using Microsoft.EntityFrameworkCore
-@using startnow_pebblo.Domain
-@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
 <PageTitle>Details</PageTitle>
@@ -9,38 +7,25 @@
 <h1>Details</h1>
 
 <div>
-    <h2>FocusSession</h2>
+    <h2>Focus session</h2>
     <hr />
     @if (focussession is null)
     {
         <p><em>Loading...</em></p>
     }
-    else {
+    else
+    {
         <dl class="row">
-            <dt class="col-sm-2">StartTime</dt>
+            <dt class="col-sm-2">Start time</dt>
             <dd class="col-sm-10">@focussession.StartTime</dd>
-            <dt class="col-sm-2">EndTime</dt>
+            <dt class="col-sm-2">End time</dt>
             <dd class="col-sm-10">@focussession.EndTime</dd>
-            <dt class="col-sm-2">GoalTime</dt>
-            <dd class="col-sm-10">@focussession.GoalTime</dd>
-            <dt class="col-sm-2">OriginalDuration</dt>
-            <dd class="col-sm-10">@focussession.OriginalDuration</dd>
-            <dt class="col-sm-2">RecordedDuration</dt>
+            <dt class="col-sm-2">Goal time</dt>
+            <dd class="col-sm-10">@focussession.GoalTime mins</dd>
+            <dt class="col-sm-2">Duration</dt>
             <dd class="col-sm-10">@focussession.RecordedDuration</dd>
             <dt class="col-sm-2">Status</dt>
             <dd class="col-sm-10">@focussession.Status</dd>
-            <dt class="col-sm-2">UserId</dt>
-            <dd class="col-sm-10">@focussession.UserId</dd>
-            <dt class="col-sm-2">User</dt>
-            <dd class="col-sm-10">@focussession.User</dd>
-            <dt class="col-sm-2">DateCreated</dt>
-            <dd class="col-sm-10">@focussession.DateCreated</dd>
-            <dt class="col-sm-2">DateUpdated</dt>
-            <dd class="col-sm-10">@focussession.DateUpdated</dd>
-            <dt class="col-sm-2">CreatedBy</dt>
-            <dd class="col-sm-10">@focussession.CreatedBy</dd>
-            <dt class="col-sm-2">UpdatedBy</dt>
-            <dd class="col-sm-10">@focussession.UpdatedBy</dd>
         </dl>
         <div>
             <a href="@($"/focussessions/edit?id={focussession.Id}")">Edit</a> |
@@ -57,8 +42,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirst("userId")!.Value;
+
         using var context = DbFactory.CreateDbContext();
-        focussession = await context.FocusSession.FirstOrDefaultAsync(m => m.Id == Id);
+        focussession = await context.FocusSession.FirstOrDefaultAsync(m => m.Id == Id && m.UserId == userId);
 
         if (focussession is null)
         {

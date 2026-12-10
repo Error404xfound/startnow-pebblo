@@ -1,14 +1,12 @@
 @page "/focussessions/edit"
-@using Microsoft.EntityFrameworkCore
-@using startnow_pebblo.Domain
-@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
 <PageTitle>Edit</PageTitle>
 
 <h1>Edit</h1>
 
-<h2>FocusSession</h2>
+<h2>Focus session</h2>
 <hr />
 @if (FocusSession is null)
 {
@@ -20,26 +18,25 @@ else
         <div class="col-md-4">
             <EditForm method="post" Model="FocusSession" OnValidSubmit="UpdateFocusSession" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
-                <ValidationSummary role="alert"/>
+                <ValidationSummary class="text-danger" role="alert" />
                 <input type="hidden" name="FocusSession.Id" value="@FocusSession.Id" />
                 <div class="mb-3">
-                <span class="text-danger">*</span>
-                    <label for="starttime" class="form-label">StartTime:</label>
+                    <span class="text-danger">*</span>
+                    <label for="starttime" class="form-label">Start time:</label>
                     <InputDate id="starttime" @bind-Value="FocusSession.StartTime" Type="InputDateType.DateTimeLocal" class="form-control" aria-required="true" />
                     <ValidationMessage For="() => FocusSession.StartTime" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                    <label for="endtime" class="form-label">EndTime:</label>
+                    <label for="endtime" class="form-label">End time:</label>
                     <InputDate id="endtime" @bind-Value="FocusSession.EndTime" Type="InputDateType.DateTimeLocal" class="form-control" />
                     <ValidationMessage For="() => FocusSession.EndTime" class="text-danger" />
                 </div>
                 <div class="mb-3">
-                <span class="text-danger">*</span>
-                    <label for="goaltime" class="form-label">GoalTime:</label>
-                    <InputNumber id="goaltime" @bind-Value="FocusSession.GoalTime" class="form-control" aria-required="true"/>
+                    <span class="text-danger">*</span>
+                    <label for="goaltime" class="form-label">Goal time (minutes):</label>
+                    <InputNumber id="goaltime" @bind-Value="FocusSession.GoalTime" class="form-control" aria-required="true" />
                     <ValidationMessage For="() => FocusSession.GoalTime" class="text-danger" />
                 </div>
-               
                 <button type="submit" class="btn btn-primary">Save</button>
             </EditForm>
         </div>
@@ -57,50 +54,48 @@ else
     [SupplyParameterFromForm]
     private FocusSession? FocusSession { get; set; }
 
-    [PersistentState]
-    public FocusSession? FocusSessionState { get; set; }
+    private string userId = "";
 
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
-        FocusSession ??= FocusSessionState ??= await context.FocusSession.FirstOrDefaultAsync(m => m.Id == Id);
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        userId = authState.User.FindFirst("userId")!.Value;
 
         if (FocusSession is null)
         {
-            NavigationManager.NotFound();
-        }
-    }
+            using var context = DbFactory.CreateDbContext();
+            FocusSession = await context.FocusSession.FirstOrDefaultAsync(m => m.UserId == userId && m.Id == Id);
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
-    private async Task UpdateFocusSession()
-    {
-        using var context = DbFactory.CreateDbContext();
-        context.Attach(FocusSession!).State = EntityState.Modified;
-
-        try
-        {
-            await context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!FocusSessionExists(FocusSession!.Id))
+            if (FocusSession is null)
             {
                 NavigationManager.NotFound();
-                return;
-            }
-            else
-            {
-                throw;
             }
         }
-
-        NavigationManager.NavigateTo("/focussessions");
     }
 
-    private bool FocusSessionExists(int id)
+    private async Task UpdateFocusSession(EditContext editContext)
     {
+        var duration = FocusSession!.EndTime - FocusSession.StartTime ?? TimeSpan.Zero;
+
+        if (duration < TimeSpan.Zero || duration >= TimeSpan.FromDays(1))
+        {
+            var messages = new ValidationMessageStore(editContext);
+            messages.Add(() => FocusSession.EndTime, "End time must be after start time and within 24 hours");
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
-        return context.FocusSession.Any(e => e.Id == id);
+        var session = await context.FocusSession.FirstAsync(m => m.Id == FocusSession.Id && m.UserId == userId);
+
+        session.StartTime = FocusSession.StartTime;
+        session.EndTime = FocusSession.EndTime;
+        session.GoalTime = FocusSession.GoalTime;
+        session.RecordedDuration = duration;
+        session.UpdatedBy = userId;
+        session.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/focussessions");
     }
 }

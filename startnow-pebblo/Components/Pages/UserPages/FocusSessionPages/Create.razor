@@ -8,7 +8,7 @@
 
 <h1>Create</h1>
 
-<h2>FocusSession</h2>
+<h2>Focus Session</h2>
 <hr />
 <div class="row">
     <div class="col-md-4">
@@ -17,24 +17,22 @@
             <ValidationSummary class="text-danger" role="alert"/>
             <div class="mb-3">
                 <span class="text-danger">*</span>
-                <label for="starttime" class="form-label">StartTime:</label> 
+                <label for="starttime" class="form-label">Start time:</label> 
                 <InputDate id="starttime" @bind-Value="FocusSession.StartTime" Type="InputDateType.DateTimeLocal" class="form-control" aria-required="true"/> 
                 <ValidationMessage For="() => FocusSession.StartTime" class="text-danger" /> 
             </div>        
             <div class="mb-3">
-                <label for="endtime" class="form-label">EndTime:</label> 
+                <label for="endtime" class="form-label">End time:</label> 
                 <InputDate id="endtime" @bind-Value="FocusSession.EndTime" Type="InputDateType.DateTimeLocal" class="form-control" />
                 <ValidationMessage For="() => FocusSession.EndTime" class="text-danger" /> 
             </div>        
             <div class="mb-3">
                 <span class="text-danger">*</span>
-                <label for="goaltime" class="form-label">GoalTime:</label> 
+                <label for="goaltime" class="form-label">Goal time (minutes):</label> 
                 <InputNumber id="goaltime" @bind-Value="FocusSession.GoalTime" class="form-control" aria-required="true" />
                 <ValidationMessage For="() => FocusSession.GoalTime" class="text-danger" /> 
             </div>          
            
-                
-            
             <button type="submit" class="btn btn-primary">Create</button>
         </EditForm>
     </div>
@@ -51,10 +49,34 @@
     protected override void OnInitialized() => FocusSession ??= new();
 
     // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
-    private async Task AddFocusSession()
+    private async Task AddFocusSession(EditContext editContext)
     {
+        var duration = FocusSession.EndTime - FocusSession.StartTime ?? TimeSpan.Zero;
+
+
+        if (duration < TimeSpan.Zero || duration >= TimeSpan.FromDays(1))
+        {
+            var message = new ValidationMessageStore(editContext);
+            message.Add(() => FocusSession.EndTime, "End time must be after the start time and within 24 hours");
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirst("userId")!.Value;
+
         using var context = DbFactory.CreateDbContext();
+        FocusSession.UserId = userId;
+        FocusSession.OriginalDuration = duration;
+        FocusSession.RecordedDuration = duration;
+        FocusSession.Status = SessionType.Completed;
+        FocusSession.CreatedBy = userId;
+        FocusSession.UpdatedBy = userId;
+        FocusSession.DateCreated = DateTime.Now;
+        FocusSession.DateUpdated = DateTime.Now;
+
         context.FocusSession.Add(FocusSession);
+
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/focussessions");
     }

@@ -1,11 +1,7 @@
 @page "/focussessions"
 @using Microsoft.AspNetCore.Components.QuickGrid
-@using Microsoft.EntityFrameworkCore
-@using startnow_pebblo.Domain
-@using startnow_pebblo.Data
 @implements IAsyncDisposable
-@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
-@inject NavigationManager NavigationManager
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
 <PageTitle>Focus</PageTitle>
 <PageHeader Title="Focus" />
@@ -14,8 +10,12 @@
     <a href="focussessions/create">Create New</a>
 </p>
 
-<QuickGrid Class="table" Items="context.FocusSession">
-   
+<QuickGrid Class="table" Items="sessions">
+    <PropertyColumn Property="focussession => focussession.StartTime" Title="Start time" />
+    <PropertyColumn Property="focussession => focussession.EndTime" Title="End time" />
+    <PropertyColumn Property="focussession => focussession.GoalTime" Title="Goal time" />
+    <PropertyColumn Property="focussession => focussession.RecordedDuration" Title="Duration" />
+    <PropertyColumn Property="focussession => focussession.Status" Title="Status" />
 
     <TemplateColumn Context="focussession">
         <a href="@($"focussessions/edit?id={focussession.Id}")">Edit</a> |
@@ -26,10 +26,17 @@
 
 @code {
     private ApplicationDbContext context = default!;
+    private IQueryable<FocusSession>? sessions;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirst("userId")!.Value;
+
         context = DbFactory.CreateDbContext();
+        sessions = context.FocusSession
+            .Where(s => s.UserId == userId)
+            .OrderByDescending(s => s.StartTime);
     }
 
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
