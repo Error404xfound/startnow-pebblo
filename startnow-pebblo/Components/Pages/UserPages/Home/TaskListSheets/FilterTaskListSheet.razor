@@ -1,5 +1,10 @@
-﻿<h3>FilterTaskListSheet</h3>
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Filter by">
+    <h2>Filter by</h2>
+</BottomSheet>
 
 @code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> { get; set; }
 
+    private BottomSheet sheet;
 }
