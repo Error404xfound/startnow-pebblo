@@ -1,9 +1,10 @@
 ﻿@page "/home"
 @rendermode InteractiveServer
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using startnow_pebblo.Components.Pages.UserPages.Home.TaskListSheets
 
 <PageTitle>Home</PageTitle>
-<HomeHeader DisplayName="Albus"/>
+<HomeHeader DisplayName="Albus" />
 
 @if (isDataLoaded)
 {
@@ -11,16 +12,16 @@
         @foreach (var list in taskLists)
         {
             bool isActive = list.Id == selectedList?.Id;
-            <button type="button" role="tab" class="list-tab @(isActive ? "active" : "")" aria-selected="@(isActive ? "true" : "false")" 
-                @onclick="() => SelectList(list)">
-                    @list.Title
+            <button type="button" role="tab" class="list-tab @(isActive ? "active" : "")" aria-selected="@(isActive ? "true" : "false")"
+                    @onclick="() => SelectList(list)">
+                @list.Title
             </button>
         }
         <button type="button" class="list-new" @onclick="OpenAddTaskListSheet">
             <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
             New list
         </button>
-    </div>    
+    </div>
 
     @if (selectedList != null)
     {
@@ -34,16 +35,15 @@
                     <button type="button" class="icon-btn" aria-label="Sort list">
                         <i class="ph-duotone ph-arrows-down-up"></i>
                     </button>
-                    <button type="button" class="icon-btn" aria-label="List options" @onclick="OpenEditTaskListSheet">
+                    <button type="button" class="icon-btn" aria-label="List options" @onclick="OpenOptionsTaskListSheet">
                         <i class="ph-duotone ph-dots-three-outline-vertical"></i>
                     </button>
                 </div>
             </div>
         </section>
-
-        <AddTaskListSheet @bind-Open="addSheetOpen" OnSave="AddListAsync"></AddTaskListSheet>
     }
-   
+
+    <AddTaskListSheet @bind-Open="addTaskListSheetOpen" OnSave="AddListAsync"></AddTaskListSheet>
 }
 
 @code {
@@ -52,8 +52,9 @@
     private string? userId;
     private bool isDataLoaded;
 
-    private bool addSheetOpen;
-    private bool editSheetOpen;
+    private bool editTaskListSheetOpen;
+    private bool optionsTaskListSheetOpen;
+    private bool addTaskListSheetOpen;
     private TaskList editingList = new();
 
     protected override async Task OnInitializedAsync()
@@ -61,7 +62,7 @@
         var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
         var userIdClaim = user.FindFirst("userId");
-        if (userIdClaim !=   null)
+        if (userIdClaim != null)
         {
             userId = userIdClaim.Value;
         }
@@ -91,7 +92,7 @@
     {
         using var context = DbFactory.CreateDbContext();
         newList.UserId = userId!;
-        newList.SortOrder = taskLists.Max(l => l.SortOrder) + 1;
+        newList.SortOrder = taskLists.Select(l => l.SortOrder).DefaultIfEmpty(0).Max() + 1;
         newList.CreatedBy = userId;
         newList.UpdatedBy = userId;
         newList.DateCreated = DateTime.Now;
@@ -104,18 +105,43 @@
         selectedList = taskLists.First(l => l.Id == newList.Id);
     }
 
+    private async Task DeleteListAsync(int listId)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var list = await context.TaskList.FirstAsync(l => l.Id == listId && l.UserId == userId);
+
+        context.Remove(list);
+        await context.SaveChangesAsync();
+
+        await LoadListAsync();
+        selectedList = taskLists.FirstOrDefault();
+    }
+
+    private async Task RenameListAsync(TaskList editedList)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var list = await context.TaskList.FirstAsync(l => l.Id == editedList.Id && l.UserId == editedList.UserId);
+        list.Title = editedList.Title;
+        list.DateUpdated = DateTime.Now;
+        list.UpdatedBy = userId;
+        await context.SaveChangesAsync();
+
+        await LoadListAsync();
+        selectedList = taskLists.First(l => l.Id == list.Id);
+    }
+
     private void OpenAddTaskListSheet()
     {
-        addSheetOpen = true;
+        addTaskListSheetOpen = true;
+    }
+
+    private void OpenOptionsTaskListSheet()
+    {
+        optionsTaskListSheetOpen = true;
     }
 
     private void OpenEditTaskListSheet()
     {
-        editingList = new TaskList
-            {
-                Id = selectedList!.Id,
-                Title = selectedList.Title
-            };
-        editSheetOpen = true;
+        editTaskListSheetOpen = true;
     }
 }

@@ -1,0 +1,23 @@
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="List options">
+    <section class="list-options">
+        <h2>@ListName</h2>
+        <div class="list-btns">
+            <button class="btn btn-wide btn-secondary">
+                <i class="ph-duotone ph-pencil-line" aria-hidden="true"></i>
+                <span>Rename list</span>
+            </button>
+            <button class="btn btn-wide btn-danger">
+                <i class="ph-duotone ph-trash" aria-hidden="true"></i>
+                <span>Delete list</span>
+            </button>
+        </div>
+    </section>
+</BottomSheet>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string ListName { get; set; }
+
+    private BottomSheet sheet;
+}

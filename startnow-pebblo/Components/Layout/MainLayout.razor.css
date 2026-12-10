@@ -7,6 +7,7 @@
 main {
     flex: 1;
     padding-bottom: var(--tabbar-height);
+    min-width: 0;
 }
 
 .tabbar {
@@ -21,11 +22,16 @@ main {
 }
 
 @media (min-width: 641px) {
+    .content {
+        padding: var(--space-32) var(--space-64);
+    }
+
     .page {
         flex-direction: row;
     }
 
     main {
+        min-width: 0;
         padding-bottom: 0;
     }
 
