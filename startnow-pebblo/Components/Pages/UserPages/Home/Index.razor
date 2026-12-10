@@ -1,8 +1,102 @@
 ﻿@page "/home"
+@rendermode InteractiveServer
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
 <PageTitle>Home</PageTitle>
 <HomeHeader DisplayName="Albus"/>
 
-@code {
+@if (isDataLoaded)
+{
+    <div class="list-tabs" role="tablist" aria-label="Task lists">
+        @foreach (var list in taskLists)
+        {
+            bool isActive = list.Id == selectedList?.Id;
+            <button type="button" role="tab" class="list-tab @(isActive ? "active" : "")" aria-selected="@(isActive ? "true" : "false")" 
+                @onclick="() => SelectList(list)">
+                    @list.Title
+            </button>
+        }
+        <button type="button" class="list-new" @onclick="OpenAddTaskListSheet">
+            <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
+            New list
+        </button>
+    </div>    
 
+    @if (selectedList != null)
+    {
+        <section class="list-section">
+            <div class="list-header">
+                <h2 class="list-heading">@selectedList.Title</h2>
+                <div class="list-actions">
+                    <button type="button" class="icon-btn" aria-label="Filter list">
+                        <i class="ph-duotone ph-funnel"></i>
+                    </button>
+                    <button type="button" class="icon-btn" aria-label="Sort list">
+                        <i class="ph-duotone ph-arrows-down-up"></i>
+                    </button>
+                    <button type="button" class="icon-btn" aria-label="List options" @onclick="OpenEditTaskListSheet">
+                        <i class="ph-duotone ph-dots-three-outline-vertical"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    }
+   
+}
+
+@code {
+    private List<TaskList> taskLists = new();
+    private TaskList? selectedList;
+    private string? userId;
+    private bool isDataLoaded;
+
+    private bool addSheetOpen;
+    private bool editSheetOpen;
+    private TaskList editingList = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var userIdClaim = user.FindFirst("userId");
+        if (userIdClaim !=   null)
+        {
+            userId = userIdClaim.Value;
+        }
+
+        await LoadListAsync();
+        selectedList = taskLists.FirstOrDefault();
+        isDataLoaded = true;
+    }
+
+    private async Task LoadListAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        taskLists = await context.TaskList
+            .AsNoTracking()
+            .Where(l => l.UserId == userId)
+            .OrderBy(l => l.SortOrder)
+            .ToListAsync();
+    }
+
+    private void SelectList(TaskList list)
+    {
+        selectedList = list;
+    }
+
+    private void OpenAddTaskListSheet()
+    {
+        addSheetOpen = true;
+    }
+
+    private void OpenEditTaskListSheet()
+    {
+        editingList = new TaskList
+            {
+                Id = selectedList!.Id,
+                Title = selectedList.Title
+            };
+        editSheetOpen = true;
+    }
 }
