@@ -8,28 +8,32 @@ namespace startnow_pebblo.Migrations
     /// <inheritdoc />
     public partial class ChangeGoalTimeToMinutes : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<int>(
+            migrationBuilder.DropColumn(
+                name: "GoalTime",
+                table: "FocusSession");
+
+            migrationBuilder.AddColumn<int>(
                 name: "GoalTime",
                 table: "FocusSession",
                 type: "int",
                 nullable: false,
-                oldClrType: typeof(TimeSpan),
-                oldType: "time");
+                defaultValue: 0);
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<TimeSpan>(
+            migrationBuilder.DropColumn(
+                name: "GoalTime",
+                table: "FocusSession");
+
+            migrationBuilder.AddColumn<TimeSpan>(
                 name: "GoalTime",
                 table: "FocusSession",
                 type: "time",
                 nullable: false,
-                oldClrType: typeof(int),
-                oldType: "int");
+                defaultValue: new TimeSpan(0, 0, 0, 0, 0));
         }
     }
 }
