@@ -4,7 +4,7 @@
 @using startnow_pebblo.Components.Pages.UserPages.Home.TaskListSheets
 
 <PageTitle>Home</PageTitle>
-<HomeHeader DisplayName="Albus" />
+<HomeHeader DisplayName=@displayName />
 
 @if (isDataLoaded)
 {
@@ -54,13 +54,14 @@
     private List<TaskList> taskLists = new();
     private TaskList? selectedList;
     private string? userId;
+    private string displayName ="";
     private bool isDataLoaded;
 
     private bool filterTaskListSheetOpen;
     private bool sortTaskListSheetOpen;
     private bool optionsTaskListSheetOpen;
     private bool addTaskListSheetOpen;
-  
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -71,6 +72,9 @@
         {
             userId = userIdClaim.Value;
         }
+
+        using var context = DbFactory.CreateDbContext();
+        displayName = await context.Users.Where(u => u.Id == userId).Select(u => u.DisplayName).FirstAsync();
 
         await LoadListAsync();
         selectedList = taskLists.FirstOrDefault();
