@@ -1,23 +1,67 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="List options">
-    <section class="list-options">
-        <h2>@ListName</h2>
+    <EditForm Model="editingList" OnValidSubmit="RenameAsync">
+        <DataAnnotationsValidator />
+        <div class="sheet-field">
+            <InputText class="sheet-input" @bind-Value="editingList.Title" aria-label="List title" maxlength="50" enterkeyhint="done" />
+            <ValidationMessage For="() => editingList.Title" />
+        </div>
         <div class="list-btns">
-            <button class="btn btn-wide btn-secondary">
+            <button type="submit" class="btn btn-wide btn-secondary">
                 <i class="ph-duotone ph-pencil-line" aria-hidden="true"></i>
                 <span>Rename list</span>
             </button>
-            <button class="btn btn-wide btn-danger">
+            <button type="button" class="btn btn-wide btn-danger" @onclick="DeleteAsync">
                 <i class="ph-duotone ph-trash" aria-hidden="true"></i>
                 <span>Delete list</span>
             </button>
         </div>
-    </section>
+    </EditForm>
 </BottomSheet>
 
 @code {
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
-    [Parameter] public string ListName { get; set; }
+    [Parameter] public TaskList List { get; set; }
+    [Parameter] public EventCallback<TaskList> OnRename { get; set; }
+    [Parameter] public EventCallback<int> OnDelete { get; set; }
 
     private BottomSheet sheet;
+    private TaskList editingList = new();
+    private bool wasOpen;
+    private bool saving;
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !wasOpen)
+        {
+            editingList = new TaskList { Id = List.Id, Title = List.Title };
+        }
+        wasOpen = Open;
+    }
+
+    private async Task RenameAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        await OnRename.InvokeAsync(editingList);
+        await sheet.Close();
+        saving = false;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (saving)
+        {
+            return;
+        }
+
+        saving = true;
+        await sheet.Close();
+        await OnDelete.InvokeAsync(List.Id);
+        saving = false;
+    }
 }

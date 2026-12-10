@@ -42,7 +42,7 @@
             </div>
         </section>
 
-        <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync"></OptionsTaskListSheet>
+        <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync" OnDelete="DeleteListAsync"></OptionsTaskListSheet>
     }
 
     <AddTaskListSheet @bind-Open="addTaskListSheetOpen" OnSave="AddListAsync"></AddTaskListSheet>
@@ -109,7 +109,8 @@
 
     private async Task DeleteListAsync(int listId)
     {
-        using var context = DbFactory.CreateDbContext();
+        using var context = DbFactory.CreateDbContext();   
+        //TODO: Add guard against deleting list if it is the last one in the future
         var list = await context.TaskList.FirstAsync(l => l.Id == listId && l.UserId == userId);
 
         context.Remove(list);
