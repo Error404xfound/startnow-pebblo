@@ -13,7 +13,8 @@ namespace startnow_pebblo.Domain
         public DateTime? EndTime { get; set; }
 
         [Required(ErrorMessage = "Please enter a goal time")]
-        public TimeSpan GoalTime { get; set; }
+        [Range(1, 600, ErrorMessage = "Goal time must be between 1 and 600 minutes inclusive")]
+        public int GoalTime { get; set; }
 
         // What the timer actually recorded. This cannot be editted
         public TimeSpan OriginalDuration { get; set; }

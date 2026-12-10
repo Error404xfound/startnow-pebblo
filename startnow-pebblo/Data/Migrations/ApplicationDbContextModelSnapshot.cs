@@ -316,8 +316,8 @@ namespace startnow_pebblo.Migrations
                     b.Property<DateTime?>("EndTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<TimeSpan>("GoalTime")
-                        .HasColumnType("time");
+                    b.Property<int>("GoalTime")
+                        .HasColumnType("int");
 
                     b.Property<TimeSpan>("OriginalDuration")
                         .HasColumnType("time");
