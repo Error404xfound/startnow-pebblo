@@ -200,6 +200,17 @@ h1:focus {
     box-shadow: 0 0 0 0.1rem var(--color-pages), 0 0 0 0.25rem var(--color-primary-text);
 }
 
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--color-primary-text);
+}
+
+.icon-btn i {
+    font-size: 1.5rem;
+}
+
+
 .list-tabs {
     position: relative;
     display: flex;
