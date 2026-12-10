@@ -29,10 +29,10 @@
             <div class="list-header">
                 <h2 class="list-heading">@selectedList.Title</h2>
                 <div class="list-actions">
-                    <button type="button" class="icon-btn" aria-label="Filter list">
+                    <button type="button" class="icon-btn" aria-label="Filter list" @onclick="OpenFilterTaskListSheet">
                         <i class="ph-duotone ph-funnel"></i>
                     </button>
-                    <button type="button" class="icon-btn" aria-label="Sort list">
+                    <button type="button" class="icon-btn" aria-label="Sort list" @onclick="OpenSortTaskListSheet">
                         <i class="ph-duotone ph-arrows-down-up"></i>
                     </button>
                     <button type="button" class="icon-btn" aria-label="List options" @onclick="OpenOptionsTaskListSheet">
@@ -43,6 +43,8 @@
         </section>
 
         <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync" OnDelete="DeleteListAsync"></OptionsTaskListSheet>
+        <FilterTaskListSheet @bind-Open="filterTaskListSheetOpen"></FilterTaskListSheet>
+        <SortTaskListSheet @bind-Open="sortTaskListSheetOpen"></SortTaskListSheet>
     }
 
     <AddTaskListSheet @bind-Open="addTaskListSheetOpen" OnSave="AddListAsync"></AddTaskListSheet>
@@ -54,6 +56,8 @@
     private string? userId;
     private bool isDataLoaded;
 
+    private bool filterTaskListSheetOpen;
+    private bool sortTaskListSheetOpen;
     private bool editTaskListSheetOpen;
     private bool optionsTaskListSheetOpen;
     private bool addTaskListSheetOpen;
@@ -136,6 +140,16 @@
     private void OpenAddTaskListSheet()
     {
         addTaskListSheetOpen = true;
+    }
+
+    private void OpenFilterTaskListSheet()
+    {
+        filterTaskListSheetOpen = true;
+    }
+
+    private void OpenSortTaskListSheet()
+    {
+        sortTaskListSheetOpen = true;
     }
 
     private void OpenOptionsTaskListSheet()
