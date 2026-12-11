@@ -1,9 +1,11 @@
 ﻿@page "/journey"
+@rendermode InteractiveServer
+@using startnow_pebblo.Components.Pages.UserPages.Journey.StoreSheets
 
 <PageTitle>Journey</PageTitle>
 <PageHeader Title="Journey"/>
 
-<section class="journey-hero">
+<button type="button" class="journey-hero" @onclick="OpenStoreSheet"    >
     <div class="streak-card">
         <div class="streak-info">
             <p class="streak-label">
@@ -28,7 +30,7 @@
             <p class="shield-indicator">@ownedShields/@maxShields</p>
         </div>
     </div>
-</section>
+</button>
 
 <section class="stat-section">
     <h2>All Time</h2>
@@ -76,6 +78,8 @@
     </div>
 </section>
 
+<StoreSheet @bind-Open="storeSheetOpen"></StoreSheet>
+
 @code {
     private int streak = 101;
     private int ownedShields = 0;
@@ -84,4 +88,11 @@
     private int sessionsCompleted = 2;
     private double hoursFocused = 3.2;
     private int coinsEarned = 4588;
+
+    private bool storeSheetOpen { get; set; }
+
+    private void OpenStoreSheet()
+    {
+        storeSheetOpen = true;    
+    }
 }

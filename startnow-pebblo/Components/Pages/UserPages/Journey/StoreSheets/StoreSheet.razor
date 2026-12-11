@@ -1,0 +1,9 @@
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Pebblo store">
+    <h2>Pebblo Store</h2>
+</BottomSheet>
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    private BottomSheet sheet;
+}
