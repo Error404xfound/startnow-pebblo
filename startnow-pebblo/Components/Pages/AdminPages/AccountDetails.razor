@@ -1,0 +1,44 @@
+﻿@page "/accounts/details"
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Account details</PageTitle>
+
+<AdminHeader Title="Account details" />
+
+@if (account is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <dl class="row">
+        <dt class="col-sm-2">Username</dt>
+        <dd class="col-sm-10">@account.DisplayName</dd>
+        <dt class="col-sm-2">Email</dt>
+        <dd class="col-sm-10">@account.Email</dd>
+        <dt class="col-sm-2">Registered</dt>
+        <dd class="col-sm-10">@account.RegisteredDate</dd>
+    </dl>
+    <div>
+        <a href="/accounts">Back to Accounts</a>
+    </div>
+}
+
+@code {
+    private ApplicationUser? account;
+
+    [SupplyParameterFromQuery]
+    private string? Id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        account = await context.Users.FirstOrDefaultAsync(u => u.Id == Id);
+
+        if (account is null)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+}

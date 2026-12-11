@@ -1,7 +1,28 @@
 ﻿@page "/accounts"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@implements IAsyncDisposable
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
-<h3>Accounts</h3>
+<PageTitle>Accounts</PageTitle>
+
+<AdminHeader Title="Accounts" />
+
+<QuickGrid Class="table" Items="context.Users">
+    <PropertyColumn Property="account => account.DisplayName" Title="Username" />
+    <PropertyColumn Property="account => account.Email" />
+    <PropertyColumn Property="account => account.RegisteredDate" Format="dd/MM/yyyy" />
+    <TemplateColumn Context="account">
+        <a href="@($"accounts/details?id={account.Id}")">View</a>
+    </TemplateColumn>
+</QuickGrid>
 
 @code {
+    private ApplicationDbContext context = default!;
 
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }
