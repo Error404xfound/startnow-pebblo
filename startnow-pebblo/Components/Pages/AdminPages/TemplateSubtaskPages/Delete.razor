@@ -4,13 +4,12 @@
 @inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
 @inject NavigationManager NavigationManager
 
-<PageTitle>Delete</PageTitle>
+<PageTitle>Delete subtask</PageTitle>
 
-<h1>Delete</h1>
+<AdminHeader Title="Delete subtask" />
 
 <p>Are you sure you want to delete this?</p>
 <div>
-    <h2>TemplateSubtask</h2>
     <hr />
     @if (templatesubtask is null)
     {
