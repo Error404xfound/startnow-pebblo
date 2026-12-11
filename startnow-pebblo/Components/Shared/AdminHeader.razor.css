@@ -1,0 +1,8 @@
+﻿.admin-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin: var(--space-28) 0;
+    align-items: flex-end;
+    gap: var(--space-8);
+}
