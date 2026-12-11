@@ -1,9 +1,87 @@
 ﻿@page "/journey"
 
 <PageTitle>Journey</PageTitle>
-
 <PageHeader Title="Journey"/>
 
-@code {
+<section class="journey-hero">
+    <div class="streak-card">
+        <div class="streak-text">
+            <p class="streak-label">
+                <i class="ph-duotone ph-fire" aria-hidden="true"></i>
+                Day streak
+            </p>
+            <div class="streak-metric">
+                <p class="streak-value">@streak</p>
+                <p class="streak-caption">Let's keep it going!</p>
+            </div>
+        </div>
 
+        <div class="streak-art" aria-hidden="true">
+            <i class="ph-duotone ph-fire"></i>
+            <img src="mascot/pebblo-happy.svg" alt=""/>
+        </div>
+    </div>
+    <div class="shield-pill">
+        <span>Shields Owned:</span>
+        <div class="shield-display">
+            <i class="ph-duotone ph-shield" aria-hidden="true"></i>
+            <p class="shield-indicator">@ownedShields/@maxShields</p>
+        </div>
+    </div>
+</section>
+
+<section class="stat-section">
+    <h2>All Time</h2>
+    <div class="stat-grid">
+        <div class="stat-card">
+            <p class="stat-label">
+                <i class="ph-duotone ph-clipboard-text" aria-hidden="true"></i>
+                Tasks
+            </p>
+            <div class="stat-metric">
+                <p class="stat-value">@tasksCompleted</p>
+                <p class="stat-caption">Completed</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">
+                <i class="ph-duotone ph-timer" aria-hidden="true"></i>
+                Sessions
+            </p>
+            <div class="stat-metric">
+                <p class="stat-value">@sessionsCompleted</p>
+                <p class="stat-caption">Completed</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">
+                <i class="ph-duotone ph-hourglass-simple-low" aria-hidden="true"></i>
+                Hours
+            </p>
+            <div class="stat-metric">
+                <p class="stat-value">@hoursFocused</p>
+                <p class="stat-caption">Focused</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">
+                <i class="ph-duotone ph-coins" aria-hidden="true"></i>
+                Coins
+            </p>
+            <div class="stat-metric">
+                <p class="stat-value">@coinsEarned</p>
+                <p class="stat-caption">Earned</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private int streak = 101;
+    private int ownedShields = 0;
+    private int maxShields = 3;
+    private int tasksCompleted = 118;
+    private int sessionsCompleted = 2;
+    private double hoursFocused = 3.2;
+    private int coinsEarned = 4588;
 }
