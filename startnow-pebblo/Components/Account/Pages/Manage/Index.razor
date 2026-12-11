@@ -27,8 +27,14 @@
                 <label for="Input.PhoneNumber" class="form-label">Phone number</label>
                 <ValidationMessage For="() => Input.PhoneNumber" class="text-danger" />
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
+            <button type="submit" class="btn btn-wide btn-primary">Save</button>
         </EditForm>
+
+        <form action="Account/Logout" method="post">
+            <AntiforgeryToken/>
+            <input type="hidden" name="ReturnUrl" value="" />
+            <button type="submit" class="btn btn-wide btn-secondary">Log out</button>
+        </form>
     </div>
 </div>
 
