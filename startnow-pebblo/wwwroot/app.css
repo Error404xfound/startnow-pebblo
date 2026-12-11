@@ -13,6 +13,10 @@
     --color-complete: #739D43;
     --color-complete-accent: #CDEC9C;
     --color-progress: #E0EBF2;
+    --color-streak-flame: #FEA048;
+    --color-shield: #005BB0;
+    --color-shield-text: #3D678F;
+    --color-shield-accent: #ECF5FE;
     --color-high-priority: #C24924;
     --color-mid-priority: #E4AD08;
     --color-low-priority: #005BB0;
@@ -330,8 +334,7 @@ textarea.form-control {
     --bs-card-bg: var(--color-component);
     --bs-card-border-width: 0;
     --bs-card-border-radius: var(--radius-md);
-    --bs-card-spacer-x: 1rem;
-    --bs-card-spacer-y: 0.75rem;
+    padding: 0.75rem 1rem;
     box-shadow: var(--shadow-tertiary);
 }
 
