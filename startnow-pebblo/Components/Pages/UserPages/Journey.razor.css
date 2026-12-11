@@ -1,0 +1,168 @@
+/* CSS for Journey component */
+.journey {
+    display: flex;
+    flex-direction: column;
+}
+
+.journey-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    align-items: center;
+    margin-bottom: var(--space-32);
+}
+
+.streak-card {
+    display: flex;
+    align-self: stretch;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    border-style: solid;
+    border-color: var(--color-accent);
+    border-width: 4px;
+    border-radius: var(--radius-md);
+    background-color: var(--color-component);
+    padding: var(--space-12) var(--space-16);
+    box-shadow: var(--shadow-secondary);
+}
+
+.streak-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+
+.streak-label {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-8);
+    align-items: center;
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    color: var(--color-secondary-text);
+}
+
+    .streak-label i {
+        font-size: 1.5rem;
+}
+
+.streak-metric {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.streak-value {
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 2.75rem;
+    color: var(--space-primary-text);
+}
+
+.streak-caption {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.streak-art {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+    .streak-art i {
+        font-size: 6.75rem;
+        color: var(--color-streak-flame);
+    }
+
+    .streak-art img {
+        width: 5.5rem;
+        z-index: 1;
+        height: auto;
+        margin-top: -4.5rem;
+    }
+
+.shield-pill {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-12);
+    background-color: var(--color-shield-accent);
+    border-radius: var(--radius-pill);
+    padding: var(--space-8) var(--space-12);
+
+}
+
+    .shield-pill span {
+        color: var(--color-shield-text);
+        font-size: 1.25rem;
+        line-height: 1.5rem;
+    }
+
+.shield-display {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-8);
+}
+
+    .shield-display i {
+        color: var(--color-shield);
+        font-size: 1.5rem;
+    }
+
+.shield-indicator {
+    color: var(--color-shield);
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+}
+
+.stat-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-16);
+}
+
+.stat-label {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-4);
+    align-items: center;
+    color: var(--color-secondary-text);
+    font-size: 1rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    margin-bottom: var(--space-8);
+}
+
+    .stat-label i {
+        font-size: 1.25rem;
+    }
+
+.stat-metric {
+    display: flex;
+    flex-direction: column; 
+    gap: var(--space-4);
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    line-height: 2rem;
+    font-weight: 800;
+    color: var(--color-primary-text);
+}
+
+.stat-caption {
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
