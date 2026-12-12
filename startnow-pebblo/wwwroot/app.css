@@ -371,17 +371,23 @@ textarea.form-control {
 
 .chip {
     display: inline-flex;
-    align-items: center;
-    height: 1.75rem;
-    padding: 0 var(--space-12);
+    flex-direction: row;
+    gap: var(--space-4);
+    align-items: center;    
+    padding: var(--space-4) var(--space-8);
     border-radius: var(--radius-pill);
     font-size: 0.875rem;
-    font-weight: 600;
+    line-height: 1rem;
+    font-weight: 700;
 }
 
 .chip-coin {
     background: var(--color-accent);
 }
+
+    .chip-coin i {
+        font-size: 1rem;
+    }
 
 .chip-complete {
     background: var(--color-complete-accent);
