@@ -205,6 +205,7 @@ h1:focus {
 }
 
 .icon-btn {
+    padding: 0;
     background: none;
     border: none;
     color: var(--color-primary-text);
@@ -343,8 +344,8 @@ textarea.form-control {
 
 .card-task {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-16);
+    flex-direction: row;
+    gap: var(--space-12);
 }
 
 /* Validation */
@@ -381,6 +382,7 @@ textarea.form-control {
 .chip {
     display: inline-flex;
     flex-direction: row;
+    flex-shrink: 0;
     gap: var(--space-4);
     align-items: center;    
     padding: var(--space-4) var(--space-8);
