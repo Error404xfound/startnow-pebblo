@@ -33,3 +33,10 @@
         .list-actions .icon-btn i {
             font-size: 1.75rem;
         }
+
+.tasks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-32);
+}

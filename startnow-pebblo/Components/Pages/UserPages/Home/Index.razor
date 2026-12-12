@@ -13,7 +13,7 @@
         {
             bool isActive = list.Id == selectedList?.Id;
             <button type="button" role="tab" class="list-tab @(isActive ? "active" : "")" aria-selected="@(isActive ? "true" : "false")"
-                    @onclick="() => SelectList(list)">
+                    @onclick="() => SelectListAsync(list)">
                 @list.Title
             </button>
         }
@@ -40,6 +40,13 @@
                     </button>
                 </div>
             </div>
+
+            <div class="tasks">
+                @foreach (var task in tasks)
+                {
+                    <TaskItemCard Item="task"></TaskItemCard>
+                }
+            </div>
         </section>
 
         <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync" OnDelete="DeleteListAsync"></OptionsTaskListSheet>
@@ -53,6 +60,7 @@
 @code {
     private List<TaskList> taskLists = new();
     private TaskList? selectedList;
+    private List<TaskItem> tasks = new();
     private string? userId;
     private string displayName ="";
     private bool isDataLoaded;
@@ -77,7 +85,7 @@
         displayName = await context.Users.Where(u => u.Id == userId).Select(u => u.DisplayName).FirstAsync();
 
         await LoadListAsync();
-        selectedList = taskLists.FirstOrDefault();
+        await SelectListAsync(taskLists.FirstOrDefault());
         isDataLoaded = true;
     }
 
@@ -92,9 +100,26 @@
             .ToListAsync();
     }
 
-    private void SelectList(TaskList list)
+    private async Task LoadTaskAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        tasks = await context.TaskItem
+            .AsNoTracking()
+            .Where(t => t.TaskListId == selectedList!.Id && t.TaskList.UserId == userId)
+            .OrderBy(t => t.DateCreated)
+            .ToListAsync();
+    }
+
+    private async Task SelectListAsync(TaskList? list)
     {
         selectedList = list;
+        tasks = new();
+
+        if (selectedList != null)
+        {
+            await LoadTaskAsync();
+        }
     }
 
     private async Task AddListAsync(TaskList newList)
@@ -111,7 +136,7 @@
         await context.SaveChangesAsync();
 
         await LoadListAsync();
-        selectedList = taskLists.First(l => l.Id == newList.Id);
+        await SelectListAsync(taskLists.First(l => l.Id == newList.Id));
     }
 
     private async Task DeleteListAsync(int listId)
@@ -124,7 +149,7 @@
         await context.SaveChangesAsync();
 
         await LoadListAsync();
-        selectedList = taskLists.FirstOrDefault();
+        await SelectListAsync(taskLists.FirstOrDefault());
     }
 
     private async Task RenameListAsync(TaskList editedList)
