@@ -1,6 +1,5 @@
 @page "/templatetasks"
 @rendermode InteractiveServer
-@implements IAsyncDisposable
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Microsoft.EntityFrameworkCore
 @using startnow_pebblo.Domain
@@ -23,7 +22,8 @@
 </div>
 
 @{
-    var shownCount = FilteredTemplates.Count();
+    var filtered = FilteredTemplates;
+    var shownCount = filtered.Count();
 }
 
 <p class="count-text">Showing @shownCount @(shownCount == 1 ? "template" : "templates")</p>
@@ -37,7 +37,7 @@
 else
 {
     <TableCard>
-        <QuickGrid Items="FilteredTemplates">
+        <QuickGrid Items="filtered">
             <PropertyColumn Property="t => t.Title" Title="Title" />
             <PropertyColumn Property="t => t.Category" Title="Category" />
             <TemplateColumn Title="Coins">
@@ -72,10 +72,10 @@ else
     [SupplyParameterFromQuery(Name = "toast")] private string? ToastKind { get; set; }
     [SupplyParameterFromQuery(Name = "name")] private string? ToastName { get; set; }
 
-    private ApplicationDbContext dbContext = default!;
     private readonly List<string> categories = new() { "All", "CCA", "A-level", "O-level", "N-level" };
     private string selectedCategory = "All";
     private string searchText = "";
+    private List<TemplateTask> templates = new();
     private List<int> subtaskOwners = new();
     private TemplateTask? templateToDelete;
     private string? toastMessage;
@@ -86,14 +86,14 @@ else
     {
         get
         {
-            var query = dbContext.TemplateTask.AsQueryable();
+            var query = templates.AsQueryable();
             if (selectedCategory != "All")
             {
                 query = query.Where(t => t.Category == selectedCategory);
             }
             if (!string.IsNullOrWhiteSpace(searchText))
             {
-                query = query.Where(t => t.Title.Contains(searchText));
+                query = query.Where(t => t.Title.ToLower().Contains(searchText.ToLower()));
             }
             return query;
         }
@@ -105,17 +105,17 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        dbContext = DbFactory.CreateDbContext();
-        await LoadCounts();
+        await LoadData();
         if (ToastKind == "saved")
         {
             ShowToast($"Saved \"{ToastName}\".", false);
         }
     }
 
-    private async Task LoadCounts()
+    private async Task LoadData()
     {
         using var db = DbFactory.CreateDbContext();
+        templates = await db.TemplateTask.ToListAsync();
         subtaskOwners = await db.TemplateSubtask.Select(s => s.TemplateTaskId).ToListAsync();
     }
 
@@ -152,8 +152,6 @@ else
             ShowToast("Couldn't delete the template. Check your connection and try again. Nothing was changed.", true);
         }
         templateToDelete = null;
-        await LoadCounts();
+        await LoadData();
     }
-
-    public async ValueTask DisposeAsync() => await dbContext.DisposeAsync();
 }
