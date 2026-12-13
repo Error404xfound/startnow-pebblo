@@ -140,6 +140,12 @@ else
         {
             using var db = DbFactory.CreateDbContext();
             var row = await db.TemplateTask.FirstOrDefaultAsync(t => t.Id == id);
+                        var linkedTasks = await db.TaskItem.Where(t => t.TemplateTaskId == id).ToListAsync();
+                        foreach (var linked in linkedTasks)
+                        {
+                            linked.TemplateTaskId = null;
+                        }
+
             if (row is not null)
             {
                 db.TemplateTask.Remove(row);
