@@ -1,0 +1,11 @@
+/* CSS for OptionsTaskItemSheet component */
+.options-title {
+    overflow-wrap: anywhere;
+}
+
+.options-btns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-20);
+}

@@ -14,6 +14,24 @@
     flex: 1;
 }
 
+.task-title-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-8);
+}
+
+.task-title-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-title-row .icon-btn {
+    display: flex;
+    align-items: center;
+    height: 2.25rem; /* Matches .sheet-input line-height */
+}
+
 .task-meta-chips {
     display: flex;
     flex-wrap: nowrap;
@@ -32,3 +50,6 @@
     scroll-padding-right: var(--space-20);
 }
 
+.sheet-back {
+    margin-bottom: var(--space-12);
+}
