@@ -1,0 +1,330 @@
+﻿@using Microsoft.EntityFrameworkCore
+@using startnow_pebblo.Domain
+@using startnow_pebblo.Data
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<AdminHeader Title="@(TemplateId == 0 ? "Create template" : "Edit template")" />
+<p class="page-note">Students can add this template to their own task list.</p>
+
+@if (isLoading)
+{
+    <p>Loading...</p>
+}
+else if (notFound)
+{
+    <EmptyState Title="Template not found" Message="It may have been deleted.">
+        <a class="btn btn-primary" href="/templatetasks">Back to templates</a>
+    </EmptyState>
+}
+else
+{
+    <div class="editor-grid">
+        <div class="form-card">
+            <EditForm Model="template" OnValidSubmit="Save">
+                <DataAnnotationsValidator />
+
+                <div class="field">
+                    <label for="title">Title</label>
+                    <InputText id="title" class="form-control" @bind-Value="template.Title" />
+                    <ValidationMessage For="() => template.Title" />
+                </div>
+
+                <div class="field">
+                    <label for="details">Description</label>
+                    <InputTextArea id="details" class="form-control" rows="4" @bind-Value="template.Details" />
+                    <ValidationMessage For="() => template.Details" />
+                </div>
+
+                <div class="field">
+                    <label for="category">Category</label>
+                    <InputSelect id="category" class="form-select" @bind-Value="template.Category">
+                        @foreach (var c in categories)
+                        {
+                            <option value="@c">@c</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => template.Category" />
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="coins">Coins</label>
+                        <InputNumber id="coins" class="form-control" @bind-Value="template.CoinValue" />
+                        <ValidationMessage For="() => template.CoinValue" />
+                    </div>
+                    <div class="field">
+                        <label for="time">Est. time (minutes)</label>
+                        <InputNumber id="time" class="form-control" @bind-Value="template.EstimatedTime" />
+                        <ValidationMessage For="() => template.EstimatedTime" />
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save template</button>
+                    <button type="button" class="btn btn-secondary" @onclick="TryCancel">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+
+        <section class="subtasks-card">
+            <div class="subtasks-head">
+                <h2>Subtasks</h2>
+                <span class="muted">@TemplateFormat.Subtasks(rows.Count)</span>
+            </div>
+
+            @if (rowError is not null)
+            {
+                <p class="row-error">@rowError</p>
+            }
+
+            @if (rows.Count == 0)
+            {
+                <p class="muted">No subtasks yet. Add the first step below.</p>
+            }
+
+            @for (int i = 0; i < rows.Count; i++)
+            {
+                var index = i;
+                var row = rows[i];
+
+                if (row.IsOpen)
+                {
+                    <div class="sub-row sub-open" @key="row">
+                        <label>
+                            Title
+                            <input class="form-control" maxlength="100" @bind="row.Title" @bind:event="oninput" />
+                        </label>
+                        <label>
+                            Microcopy (optional)
+                            <input class="form-control" maxlength="100" @bind="row.Microcopy" @bind:event="oninput" />
+                        </label>
+                        <div class="sub-actions">
+                            <button type="button" class="btn btn-primary" @onclick="() => CloseRow(row)">Done</button>
+                            <button type="button" class="btn btn-secondary danger" @onclick="() => AskDeleteRow(row)">Delete subtask</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="sub-row sub-closed" @key="row">
+                        <span class="sub-num">@(index + 1)</span>
+                        <div class="sub-text">
+                            <strong>@(string.IsNullOrWhiteSpace(row.Title) ? "Untitled subtask" : row.Title)</strong>
+                            @if (!string.IsNullOrWhiteSpace(row.Microcopy))
+                            {
+                                <small>@row.Microcopy</small>
+                            }
+                        </div>
+                        <div class="sub-icons">
+                            <button type="button" class="icon-btn" aria-label="Move up" disabled="@(index == 0)" @onclick="() => MoveRow(index, -1)"><i class="ph-duotone ph-arrow-up" aria-hidden="true"></i></button>
+                            <button type="button" class="icon-btn" aria-label="Move down" disabled="@(index == rows.Count - 1)" @onclick="() => MoveRow(index, 1)"><i class="ph-duotone ph-arrow-down" aria-hidden="true"></i></button>
+                            <button type="button" class="icon-btn" aria-label="Edit subtask" @onclick="() => OpenRow(row)"><i class="ph-duotone ph-pencil-simple" aria-hidden="true"></i></button>
+                            <button type="button" class="icon-btn" aria-label="Delete subtask" @onclick="() => AskDeleteRow(row)"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                }
+            }
+
+            <button type="button" class="btn btn-secondary btn-wide" @onclick="AddRow">
+                <i class="ph-duotone ph-plus" aria-hidden="true"></i> Add subtask
+            </button>
+        </section>
+    </div>
+}
+
+<ConfirmDialog Show="@(rowToDelete is not null)"
+               Title="Delete this subtask?"
+               Message="It is removed when you save the template."
+               CancelText="Keep"
+               ConfirmText="Delete subtask"
+               OnCancel="CancelDeleteRow"
+               OnConfirm="ConfirmDeleteRow" />
+
+<ConfirmDialog Show="showDiscard"
+               Title="Discard changes?"
+               Message="Your edits to this template have not been saved."
+               CancelText="Keep editing"
+               ConfirmText="Discard"
+               OnCancel="CloseDiscard"
+               OnConfirm="GoBack" />
+
+<StatusToast @key="toastId" Message="@toastMessage" IsError="toastIsError" />
+
+@code {
+    [Parameter] public int TemplateId { get; set; }
+
+    private class SubtaskRow
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = "";
+        public string Microcopy { get; set; } = "";
+        public bool IsOpen { get; set; }
+    }
+
+    private readonly string[] categories = { "CCA", "A-level", "O-level", "N-level" };
+    private TemplateTask template = new();
+    private List<SubtaskRow> rows = new();
+    private bool isLoading = true;
+    private bool notFound;
+    private string startSnapshot = "";
+    private string? rowError;
+    private SubtaskRow? rowToDelete;
+    private bool showDiscard;
+    private string? toastMessage;
+    private bool toastIsError;
+    private int toastId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (TemplateId == 0)
+        {
+            template = new TemplateTask { Category = "CCA", CoinValue = 20 };
+        }
+        else
+        {
+            using var db = DbFactory.CreateDbContext();
+            var found = await db.TemplateTask.FirstOrDefaultAsync(t => t.Id == TemplateId);
+            if (found is null)
+            {
+                notFound = true;
+            }
+            else
+            {
+                template = found;
+                var subs = await db.TemplateSubtask
+                    .Where(s => s.TemplateTaskId == TemplateId)
+                    .OrderBy(s => s.OrderNo)
+                    .ToListAsync();
+                foreach (var s in subs)
+                {
+                    rows.Add(new SubtaskRow { Id = s.Id, Title = s.Title, Microcopy = s.Microcopy ?? "" });
+                }
+            }
+        }
+        startSnapshot = Snapshot();
+        isLoading = false;
+    }
+
+    private string Snapshot()
+    {
+        return $"{template.Title}|{template.Details}|{template.Category}|{template.CoinValue}|{template.EstimatedTime}|"
+            + string.Join(";", rows.Select(r => r.Title + "~" + r.Microcopy));
+    }
+
+    private void ShowToast(string message, bool isError)
+    {
+        toastMessage = message;
+        toastIsError = isError;
+        toastId++;
+    }
+
+    private void AddRow() => rows.Add(new SubtaskRow { IsOpen = true });
+    private void OpenRow(SubtaskRow row) => row.IsOpen = true;
+    private void CloseRow(SubtaskRow row) => row.IsOpen = false;
+
+    private void MoveRow(int index, int direction)
+    {
+        int target = index + direction;
+        if (target < 0 || target >= rows.Count) return;
+        var temp = rows[index];
+        rows[index] = rows[target];
+        rows[target] = temp;
+    }
+
+    private void AskDeleteRow(SubtaskRow row) => rowToDelete = row;
+    private void CancelDeleteRow() => rowToDelete = null;
+
+    private void ConfirmDeleteRow()
+    {
+        if (rowToDelete is not null) rows.Remove(rowToDelete);
+        rowToDelete = null;
+    }
+
+    private void TryCancel()
+    {
+        if (Snapshot() == startSnapshot) GoBack();
+        else showDiscard = true;
+    }
+
+    private void CloseDiscard() => showDiscard = false;
+    private void GoBack() => NavigationManager.NavigateTo("/templatetasks");
+
+    private async Task Save()
+    {
+        if (rows.Any(r => string.IsNullOrWhiteSpace(r.Title)))
+        {
+            rowError = "Every subtask needs a title.";
+            return;
+        }
+        rowError = null;
+
+        try
+        {
+            var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+            var userName = authState.User.Identity?.Name ?? "unknown";
+            var now = DateTime.Now;
+
+            using var db = DbFactory.CreateDbContext();
+
+            TemplateTask saved;
+            var oldSubs = new List<TemplateSubtask>();
+
+            if (TemplateId == 0)
+            {
+                saved = template;
+                saved.CreatedBy = userName;
+                saved.DateCreated = now;
+                saved.UpdatedBy = userName;
+                saved.DateUpdated = now;
+                db.TemplateTask.Add(saved);
+            }
+            else
+            {
+                var existing = await db.TemplateTask.FirstOrDefaultAsync(t => t.Id == TemplateId);
+                if (existing is null)
+                {
+                    ShowToast("Couldn't save changes. This template no longer exists. Nothing was changed.", true);
+                    return;
+                }
+                saved = existing;
+                saved.Title = template.Title;
+                saved.Details = template.Details;
+                saved.Category = template.Category;
+                saved.CoinValue = template.CoinValue;
+                saved.EstimatedTime = template.EstimatedTime;
+                saved.UpdatedBy = userName;
+                saved.DateUpdated = now;
+                oldSubs = await db.TemplateSubtask.Where(s => s.TemplateTaskId == TemplateId).ToListAsync();
+            }
+
+            foreach (var old in oldSubs)
+            {
+                if (!rows.Any(r => r.Id == old.Id)) db.TemplateSubtask.Remove(old);
+            }
+
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                var sub = oldSubs.FirstOrDefault(s => row.Id != 0 && s.Id == row.Id);
+                if (sub is null)
+                {
+                    sub = new TemplateSubtask { TemplateTask = saved, CreatedBy = userName, DateCreated = now };
+                    db.TemplateSubtask.Add(sub);
+                }
+                sub.Title = row.Title.Trim();
+                sub.Microcopy = string.IsNullOrWhiteSpace(row.Microcopy) ? null : row.Microcopy.Trim();
+                sub.OrderNo = i + 1;
+                sub.UpdatedBy = userName;
+                sub.DateUpdated = now;
+            }
+
+            await db.SaveChangesAsync();
+            NavigationManager.NavigateTo($"/templatetasks?toast=saved&name={Uri.EscapeDataString(saved.Title)}");
+        }
+        catch (Exception)
+        {
+            ShowToast("Couldn't save changes. Check your connection and try again. Nothing was changed.", true);
+        }
+    }
+}
