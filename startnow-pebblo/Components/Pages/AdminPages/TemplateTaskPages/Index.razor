@@ -1,45 +1,157 @@
 @page "/templatetasks"
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.QuickGrid
 @using Microsoft.EntityFrameworkCore
 @using startnow_pebblo.Domain
 @using startnow_pebblo.Data
-@implements IAsyncDisposable
-@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
-@inject NavigationManager NavigationManager
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
-<PageTitle>Task Templates</PageTitle>
+<PageTitle>Task templates</PageTitle>
 
-<AdminHeader Title="Task Templates" />
+<header class="page-head">
+    <h1>Task templates</h1>
+    <a class="btn btn-primary" href="/templatetasks/create">
+        <i class="ph-duotone ph-plus" aria-hidden="true"></i> Create template
+    </a>
+</header>
+<p class="page-note">Shared templates students add to their own lists.</p>
 
-<p>
-    <a href="templatetasks/create">Create New</a>
-</p>
+<div class="toolbar">
+    <input class="form-control search-box" placeholder="Search templates" @bind="searchText" @bind:event="oninput" />
+    <ChipBar Options="categories" @bind-Selected="selectedCategory" />
+</div>
 
-<QuickGrid Class="table" Items="context.TemplateTask">
-    <PropertyColumn Property="templatetask => templatetask.Title" />
-    <PropertyColumn Property="templatetask => templatetask.Details" />
-    <PropertyColumn Property="templatetask => templatetask.Category" />
-    <PropertyColumn Property="templatetask => templatetask.CoinValue" />
-    <PropertyColumn Property="templatetask => templatetask.EstimatedTime" />
-    <PropertyColumn Property="templatetask => templatetask.DateCreated" />
-    <PropertyColumn Property="templatetask => templatetask.DateUpdated" />
-    <PropertyColumn Property="templatetask => templatetask.CreatedBy" />
-    <PropertyColumn Property="templatetask => templatetask.UpdatedBy" />
+@{
+    var filtered = FilteredTemplates;
+    var shownCount = filtered.Count();
+}
 
-    <TemplateColumn Context="templatetask">
-        <a href="@($"templatetasks/edit?id={templatetask.Id}")">Edit</a> |
-        <a href="@($"templatetasks/details?id={templatetask.Id}")">Details</a> |
-        <a href="@($"templatetasks/delete?id={templatetask.Id}")">Delete</a>
-    </TemplateColumn>
-</QuickGrid>
+<p class="count-text">Showing @shownCount @(shownCount == 1 ? "template" : "templates")</p>
+
+@if (shownCount == 0)
+{
+    <EmptyState Title="No templates found" Message="Try a different search or category, or create a new template.">
+        <a class="btn btn-primary" href="/templatetasks/create">Create template</a>
+    </EmptyState>
+}
+else
+{
+    <TableCard>
+        <QuickGrid Items="filtered">
+            <PropertyColumn Property="t => t.Title" Title="Title" />
+            <PropertyColumn Property="t => t.Category" Title="Category" />
+            <TemplateColumn Title="Coins">
+                <span class="coin-pill">+@context.CoinValue</span>
+            </TemplateColumn>
+            <TemplateColumn Title="Est. time">
+                @TemplateFormat.Time(context.EstimatedTime)
+            </TemplateColumn>
+            <TemplateColumn Title="Subtasks">
+                @TemplateFormat.Subtasks(SubtaskCount(context.Id))
+            </TemplateColumn>
+            <TemplateColumn Title="Actions">
+                <a class="action-link" href="/templatetasks/details?id=@context.Id">View</a>
+                <a class="action-link" href="/templatetasks/edit?id=@context.Id">Edit</a>
+                <button type="button" class="action-link danger-link" @onclick="() => AskDelete(context)">Delete</button>
+            </TemplateColumn>
+        </QuickGrid>
+    </TableCard>
+}
+
+<ConfirmDialog Show="@(templateToDelete is not null)"
+               Title="Delete this template?"
+               Message="@DeleteMessage"
+               CancelText="Keep"
+               ConfirmText="Delete"
+               OnCancel="CancelDelete"
+               OnConfirm="ConfirmDelete" />
+
+<StatusToast @key="toastId" Message="@toastMessage" IsError="toastIsError" />
 
 @code {
-    private ApplicationDbContext context = default!;
+    [SupplyParameterFromQuery(Name = "toast")] private string? ToastKind { get; set; }
+    [SupplyParameterFromQuery(Name = "name")] private string? ToastName { get; set; }
 
-    protected override void OnInitialized()
+    private readonly List<string> categories = new() { "All", "CCA", "A-level", "O-level", "N-level" };
+    private string selectedCategory = "All";
+    private string searchText = "";
+    private List<TemplateTask> templates = new();
+    private List<int> subtaskOwners = new();
+    private TemplateTask? templateToDelete;
+    private string? toastMessage;
+    private bool toastIsError;
+    private int toastId;
+
+    private IQueryable<TemplateTask> FilteredTemplates
     {
-        context = DbFactory.CreateDbContext();
+        get
+        {
+            var query = templates.AsQueryable();
+            if (selectedCategory != "All")
+            {
+                query = query.Where(t => t.Category == selectedCategory);
+            }
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                query = query.Where(t => t.Title.ToLower().Contains(searchText.ToLower()));
+            }
+            return query;
+        }
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    private string DeleteMessage => templateToDelete is null
+        ? ""
+        : $"\"{templateToDelete.Title}\" and its subtasks will be deleted. This can't be undone.";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        if (ToastKind == "saved")
+        {
+            ShowToast($"Saved \"{ToastName}\".", false);
+        }
+    }
+
+    private async Task LoadData()
+    {
+        using var db = DbFactory.CreateDbContext();
+        templates = await db.TemplateTask.ToListAsync();
+        subtaskOwners = await db.TemplateSubtask.Select(s => s.TemplateTaskId).ToListAsync();
+    }
+
+    private int SubtaskCount(int templateId) => subtaskOwners.Count(id => id == templateId);
+
+    private void ShowToast(string message, bool isError)
+    {
+        toastMessage = message;
+        toastIsError = isError;
+        toastId++;
+    }
+
+    private void AskDelete(TemplateTask template) => templateToDelete = template;
+    private void CancelDelete() => templateToDelete = null;
+
+    private async Task ConfirmDelete()
+    {
+        if (templateToDelete is null) return;
+        var id = templateToDelete.Id;
+        var name = templateToDelete.Title;
+        try
+        {
+            using var db = DbFactory.CreateDbContext();
+            var row = await db.TemplateTask.FirstOrDefaultAsync(t => t.Id == id);
+            if (row is not null)
+            {
+                db.TemplateTask.Remove(row);
+                await db.SaveChangesAsync();
+            }
+            ShowToast($"Deleted \"{name}\".", false);
+        }
+        catch (Exception)
+        {
+            ShowToast("Couldn't delete the template. Check your connection and try again. Nothing was changed.", true);
+        }
+        templateToDelete = null;
+        await LoadData();
+    }
 }

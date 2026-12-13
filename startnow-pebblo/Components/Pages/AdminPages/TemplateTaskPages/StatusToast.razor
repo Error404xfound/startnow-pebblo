@@ -1,0 +1,12 @@
+﻿@if (!string.IsNullOrEmpty(Message))
+{
+    <div class="toast-box @(IsError ? "toast-error" : "toast-success")" role="status">
+        <i class="@(IsError ? "ph-duotone ph-x-circle" : "ph-duotone ph-check-circle")" aria-hidden="true"></i>
+        <span>@Message</span>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool IsError { get; set; }
+}

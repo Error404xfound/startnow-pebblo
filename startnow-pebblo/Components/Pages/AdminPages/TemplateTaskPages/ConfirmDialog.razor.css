@@ -1,0 +1,27 @@
+﻿.dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-backdrop);
+    display: grid;
+    place-items: center;
+    background: var(--color-backdrop);
+}
+
+.dialog {
+    display: grid;
+    gap: var(--space-12);
+    width: min(26rem, 90vw);
+    padding: var(--space-24);
+    border-radius: var(--radius-md);
+    background: var(--color-component);
+    box-shadow: var(--shadow-primary);
+}
+
+.danger {
+    --bs-btn-color: var(--color-destructive);
+    --bs-btn-hover-color: var(--color-destructive);
+    --bs-btn-active-color: var(--color-destructive);
+    --bs-btn-border-color: var(--color-destructive);
+    --bs-btn-hover-border-color: var(--color-destructive);
+    --bs-btn-active-border-color: var(--color-destructive);
+}

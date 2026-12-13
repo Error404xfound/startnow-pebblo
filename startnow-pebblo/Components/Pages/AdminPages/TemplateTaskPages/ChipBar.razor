@@ -1,0 +1,14 @@
+﻿<div class="chip-bar">
+    @foreach (var option in Options)
+    {
+        <button type="button" class="chip @(option == Selected ? "chip-active" : "")" @onclick="() => Select(option)">@option</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<string> Options { get; set; } = new();
+    [Parameter] public string Selected { get; set; } = "";
+    [Parameter] public EventCallback<string> SelectedChanged { get; set; }
+
+    private Task Select(string option) => SelectedChanged.InvokeAsync(option);
+}
