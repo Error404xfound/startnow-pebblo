@@ -33,6 +33,10 @@
     gap: var(--space-4);
 }
 
+    .task-meta:empty {
+        display: none;
+    }
+
 .task-label {
     display: flex;
     flex-direction: row;
@@ -54,6 +58,7 @@
     line-height: 1rem;
 
 }
+
 
 .progress-label {
     font-size: 0.75rem;
