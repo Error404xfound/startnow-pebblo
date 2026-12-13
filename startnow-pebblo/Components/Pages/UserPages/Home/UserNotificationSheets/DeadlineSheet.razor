@@ -1,0 +1,9 @@
+﻿<BottomSheet Open="Open" OpenChanged="OpenChanged" Title="Deadline">
+    <h2>Deadline</h2>
+    <input type="date" class="form-control deadline-input" aria-label="Deadline" />
+</BottomSheet>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+}
