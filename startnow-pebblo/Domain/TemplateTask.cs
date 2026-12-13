@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using startnow_pebblo.Data;
 
 namespace startnow_pebblo.Domain
 {
@@ -21,6 +22,9 @@ namespace startnow_pebblo.Domain
 
         [Range(1, 600, ErrorMessage = "Estimated time must be between 1 and 600 minutes inclusive")]
         public int? EstimatedTime { get; set; }
+
+                public string? AdminId { get; set; }
+                public ApplicationUser? Admin { get; set; }
 
 
     }

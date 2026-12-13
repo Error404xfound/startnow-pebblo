@@ -426,6 +426,9 @@ namespace startnow_pebblo.Migrations
                     b.Property<int>("TaskListId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("TemplateTaskId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -437,6 +440,8 @@ namespace startnow_pebblo.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("TaskListId");
+
+                    b.HasIndex("TemplateTaskId");
 
                     b.ToTable("TaskItem");
                 });
@@ -568,6 +573,9 @@ namespace startnow_pebblo.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AdminId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -602,6 +610,8 @@ namespace startnow_pebblo.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdminId");
 
                     b.ToTable("TemplateTask");
 
@@ -821,7 +831,13 @@ namespace startnow_pebblo.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("startnow_pebblo.Domain.TemplateTask", "TemplateTask")
+                        .WithMany()
+                        .HasForeignKey("TemplateTaskId");
+
                     b.Navigation("TaskList");
+
+                    b.Navigation("TemplateTask");
                 });
 
             modelBuilder.Entity("startnow_pebblo.Domain.TaskList", b =>
@@ -844,6 +860,15 @@ namespace startnow_pebblo.Migrations
                         .IsRequired();
 
                     b.Navigation("TemplateTask");
+                });
+
+            modelBuilder.Entity("startnow_pebblo.Domain.TemplateTask", b =>
+                {
+                    b.HasOne("startnow_pebblo.Data.ApplicationUser", "Admin")
+                        .WithMany()
+                        .HasForeignKey("AdminId");
+
+                    b.Navigation("Admin");
                 });
 
             modelBuilder.Entity("startnow_pebblo.Domain.UserNotification", b =>

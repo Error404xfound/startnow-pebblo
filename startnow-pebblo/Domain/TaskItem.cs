@@ -22,5 +22,8 @@ namespace startnow_pebblo.Domain
 
         public int TaskListId { get; set; }
         public TaskList TaskList { get; set; }
+
+                public int? TemplateTaskId { get; set; }
+                public TemplateTask? TemplateTask { get; set; }
     }
 }
