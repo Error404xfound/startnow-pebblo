@@ -1,0 +1,70 @@
+﻿.page-note {
+    color: var(--color-secondary-text);
+    margin: 0 0 var(--space-24);
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+    align-items: start;
+}
+
+.card-box {
+    background: var(--color-component);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-tertiary);
+    padding: var(--space-24);
+}
+
+    .card-box h2 {
+        font-size: 1.25rem;
+        margin: 0 0 var(--space-16);
+    }
+
+dt {
+    color: var(--color-secondary-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+dd {
+    margin: 0 0 var(--space-16);
+}
+
+.muted {
+    color: var(--color-secondary-text);
+    font-weight: 400;
+}
+
+.coin-pill {
+    display: inline-block;
+    padding: var(--space-8) var(--space-12);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 187, 123, 0.35);
+    font-weight: 700;
+}
+
+.sub-list {
+    display: grid;
+    gap: var(--space-12);
+    margin: 0;
+    padding-left: var(--space-20);
+}
+
+    .sub-list small {
+        display: block;
+        color: var(--color-secondary-text);
+    }
+
+.detail-actions {
+    display: flex;
+    gap: var(--space-12);
+    margin-top: var(--space-24);
+}
+
+@media (max-width: 900px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+}
