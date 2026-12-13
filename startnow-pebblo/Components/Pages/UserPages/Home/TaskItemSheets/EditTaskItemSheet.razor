@@ -1,35 +1,56 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
-    <div class="task-header">
-        <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task">
-            <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+    @if (currentView != SheetView.Main)
+    {
+        <button type="button" class="icon-btn sheet-back" aria-label="Back" @onclick="() => ShowView(SheetView.Main)">
+            <i class="ph-duotone ph-arrow-u-up-left" aria-hidden="true"></i>
         </button>
+    }
 
-        <div class="task-header-content">
-            <EditForm EditContext="editContext" OnValidSubmit="SubmitAsync">
-                <DataAnnotationsValidator />
-                <InputText class="sheet-input" @bind-Value="editingTask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Task title" maxlength="100" enterkeyhint="done" />
-                <ValidationMessage For="() => editingTask.Title" />
-            </EditForm>
-            <div class="task-meta-chips">
-                <button type="button" class="chip chip-task-meta">
-                    <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
-                    Priority
-                </button>
-                <button type="button" class="chip chip-task-meta">
-                    <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
-                    Deadline
-                </button>
-                <button type="button" class="chip chip-task-meta">
-                    <i class="ph-duotone ph-clock" aria-hidden="true"></i>
-                    Estimate time
-                </button>
-                <button type="button" class="chip chip-task-meta">
-                    <i class="ph-duotone ph-bell" aria-hidden="true"></i>
-                    Reminder
-                </button>
+    @if (currentView == SheetView.Main)
+    {
+        <div class="task-header">
+            <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task">
+                <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+            </button>
+
+            <div class="task-header-content">
+                <div class="task-title-row">
+                    <div class="task-title-field">
+                        <EditForm EditContext="editContext" OnValidSubmit="SubmitAsync">
+                            <DataAnnotationsValidator />
+                            <InputText class="sheet-input" @bind-Value="editingTask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Task title" maxlength="100" enterkeyhint="done" />
+                            <ValidationMessage For="() => editingTask.Title" />
+                        </EditForm>
+                    </div>
+                    <button type="button" class="icon-btn" aria-label="Task options" @onclick="() => ShowView(SheetView.Options)">
+                        <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="task-meta-chips">
+                    <button type="button" class="chip chip-task-meta">
+                        <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
+                        Priority
+                    </button>
+                    <button type="button" class="chip chip-task-meta">
+                        <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
+                        Deadline
+                    </button>
+                    <button type="button" class="chip chip-task-meta">
+                        <i class="ph-duotone ph-clock" aria-hidden="true"></i>
+                        Estimate time
+                    </button>
+                    <button type="button" class="chip chip-task-meta">
+                        <i class="ph-duotone ph-bell" aria-hidden="true"></i>
+                        Reminder
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
+    }
+    else if (currentView == SheetView.Options)
+    {
+        <OptionsTaskItemSheet Title="@editingTask.Title" OnDelete="DeleteAsync"></OptionsTaskItemSheet>
+    }
 </BottomSheet>
 
 @code {
@@ -37,12 +58,15 @@
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public TaskItem Item { get; set; }
     [Parameter] public EventCallback<TaskItem> OnRename { get; set; }
+    [Parameter] public EventCallback<int> OnDelete { get; set; }
     private BottomSheet sheet;
 
     private TaskItem editingTask = new();
     private EditContext editContext = new(new TaskItem());
     private string savedTitle = "";
     private bool wasOpen;
+    private bool deleting;
+    private SheetView currentView;
 
     protected override void OnParametersSet()
     {
@@ -51,6 +75,7 @@
             editingTask = new TaskItem { Id = Item.Id, Title = Item.Title };
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
+            currentView = SheetView.Main;
         }
         wasOpen = Open;
     }
@@ -78,5 +103,29 @@
 
         savedTitle = editingTask.Title;
         await OnRename.InvokeAsync(editingTask);
+    }
+
+    private void ShowView(SheetView view)
+    {
+        currentView = view;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (deleting)
+        {
+            return;
+        }
+
+        deleting = true;
+        await sheet.Close();
+        await OnDelete.InvokeAsync(editingTask.Id);
+        deleting = false;
+    }
+
+    private enum SheetView
+    {
+        Main,
+        Options
     }
 }

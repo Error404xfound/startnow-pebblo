@@ -54,7 +54,7 @@
             </button>
 
             <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
-            <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen" Item="selectedTask" OnRename="RenameTaskAsync"></EditTaskItemSheet>
+            <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen" Item="selectedTask" OnRename="RenameTaskAsync" OnDelete="DeleteTaskAsync"></EditTaskItemSheet>
 
         </section>
 
@@ -205,6 +205,16 @@
         await LoadTaskAsync();
     } 
 
+    private async Task DeleteTaskAsync(int taskId)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var task = await context.TaskItem.FirstAsync(t => t.Id == taskId && t.TaskList.UserId == userId);
+
+        context.Remove(task);
+        await context.SaveChangesAsync();
+
+        await LoadTaskAsync();
+    }
 
     private void OpenAddTaskListSheet()
     {
