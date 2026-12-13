@@ -107,7 +107,7 @@
     }
 
     .sheet-body {
-        padding-top: var(--space-24);
+        padding-block: var(--space-24);
         scrollbar-width: none;
     }
 }
