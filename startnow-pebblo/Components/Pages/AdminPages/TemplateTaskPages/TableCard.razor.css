@@ -1,0 +1,31 @@
+﻿.table-card {
+    background: var(--color-component);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-tertiary);
+    overflow-x: auto;
+}
+
+    .table-card ::deep table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table-card ::deep th {
+        padding: var(--space-16) var(--space-20);
+        background: rgba(255, 187, 123, 0.2);
+        color: var(--color-secondary-text);
+        font-size: 0.875rem;
+        font-weight: 700;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .table-card ::deep td {
+        padding: var(--space-16) var(--space-20);
+        border-top: 1px solid rgba(126, 103, 78, 0.15);
+        vertical-align: middle;
+    }
+
+    .table-card ::deep tbody tr:hover td {
+        background: rgba(126, 103, 78, 0.05);
+    }
