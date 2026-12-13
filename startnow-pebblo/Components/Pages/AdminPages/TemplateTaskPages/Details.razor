@@ -1,62 +1,84 @@
 @page "/templatetasks/details"
 @using Microsoft.EntityFrameworkCore
 @using startnow_pebblo.Domain
-@inject IDbContextFactory<startnow_pebblo.Data.ApplicationDbContext> DbFactory
-@inject NavigationManager NavigationManager
+@using startnow_pebblo.Data
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
 
 <PageTitle>Template details</PageTitle>
 
-<AdminHeader Title="Template details" />
+@if (template is null)
+{
+    <EmptyState Title="Template not found" Message="It may have been deleted.">
+        <a class="btn btn-primary" href="/templatetasks">Back to templates</a>
+    </EmptyState>
+}
+else
+{
+    <AdminHeader Title="@template.Title" />
+    <p class="page-note">@template.Category</p>
 
-<div>
-    <hr />
-    @if (templatetask is null)
-    {
-        <p><em>Loading...</em></p>
-    }
-    else {
-        <dl class="row">
-            <dt class="col-sm-2">Title</dt>
-            <dd class="col-sm-10">@templatetask.Title</dd>
-            <dt class="col-sm-2">Details</dt>
-            <dd class="col-sm-10">@templatetask.Details</dd>
-            <dt class="col-sm-2">Category</dt>
-            <dd class="col-sm-10">@templatetask.Category</dd>
-            <dt class="col-sm-2">CoinValue</dt>
-            <dd class="col-sm-10">@templatetask.CoinValue</dd>
-            <dt class="col-sm-2">EstimatedTime</dt>
-            <dd class="col-sm-10">@templatetask.EstimatedTime</dd>
-            <dt class="col-sm-2">DateCreated</dt>
-            <dd class="col-sm-10">@templatetask.DateCreated</dd>
-            <dt class="col-sm-2">DateUpdated</dt>
-            <dd class="col-sm-10">@templatetask.DateUpdated</dd>
-            <dt class="col-sm-2">CreatedBy</dt>
-            <dd class="col-sm-10">@templatetask.CreatedBy</dd>
-            <dt class="col-sm-2">UpdatedBy</dt>
-            <dd class="col-sm-10">@templatetask.UpdatedBy</dd>
-        </dl>
-        <div>
-            <a href="@($"/templatetasks/edit?id={templatetask.Id}")">Edit</a> |
-            <a href="/templatesubtasks">Subtasks</a> |
-            <a href="@($"/templatetasks")">Back to List</a>
-        </div>
-    }
-</div>
+    <div class="details-grid">
+        <section class="card-box">
+            <h2>Template</h2>
+            <dl>
+                <dt>Description</dt>
+                <dd>@template.Details</dd>
+                <dt>Category</dt>
+                <dd>@template.Category</dd>
+                <dt>Coins</dt>
+                <dd><span class="coin-pill">+@template.CoinValue</span></dd>
+                <dt>Est. time</dt>
+                <dd>@TemplateFormat.Time(template.EstimatedTime)</dd>
+            </dl>
+        </section>
+
+        <section class="card-box">
+            <h2>Subtasks <span class="muted">(@TemplateFormat.Subtasks(subtasks.Count))</span></h2>
+            @if (subtasks.Count == 0)
+            {
+                <p class="muted">No subtasks yet.</p>
+            }
+            else
+            {
+                <ol class="sub-list">
+                    @foreach (var s in subtasks)
+                    {
+                        <li>
+                            <strong>@s.Title</strong>
+                            @if (!string.IsNullOrWhiteSpace(s.Microcopy))
+                            {
+                                <small>@s.Microcopy</small>
+                            }
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+    </div>
+
+    <div class="detail-actions">
+        <a class="btn btn-secondary" href="/templatetasks">Back to templates</a>
+        <a class="btn btn-primary" href="/templatetasks/edit?id=@template.Id">Edit template</a>
+    </div>
+}
 
 @code {
-    private TemplateTask? templatetask;
-
     [SupplyParameterFromQuery]
     private int Id { get; set; }
 
+    private TemplateTask? template;
+    private List<TemplateSubtask> subtasks = new();
+
     protected override async Task OnInitializedAsync()
     {
-        using var context = DbFactory.CreateDbContext();
-        templatetask = await context.TemplateTask.FirstOrDefaultAsync(m => m.Id == Id);
-
-        if (templatetask is null)
+        using var db = DbFactory.CreateDbContext();
+        template = await db.TemplateTask.FirstOrDefaultAsync(t => t.Id == Id);
+        if (template is not null)
         {
-            NavigationManager.NotFound();
+            subtasks = await db.TemplateSubtask
+                .Where(s => s.TemplateTaskId == Id)
+                .OrderBy(s => s.OrderNo)
+                .ToListAsync();
         }
     }
 }
