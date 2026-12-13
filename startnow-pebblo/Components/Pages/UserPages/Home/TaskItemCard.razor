@@ -1,5 +1,5 @@
 ﻿<section class="card card-task" @onclick="OnClick">
-    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete task">
+    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete task" @onclick:stopPropagation="true">
         <i class="ph-duotone ph-circle" aria-hidden="true"></i>
     </button>
     <div class="task-main">
