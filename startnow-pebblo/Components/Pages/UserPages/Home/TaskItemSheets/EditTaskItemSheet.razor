@@ -1,32 +1,34 @@
-﻿<BottomSheet Open="Open" OpenChanged="OpenChanged" Title="Edit task">
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
     <div class="task-header">
-        <button type="button" class="task-check" aria-label="Complete task">
+        <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task">
             <i class="ph-duotone ph-circle" aria-hidden="true"></i>
         </button>
-        <EditForm EditContext="editContext" OnValidSubmit="SaveTitleAsync">
-            <DataAnnotationsValidator />
-            <InputText class="sheet-input" @bind-Value="editingTask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Task title" maxlength="100" enterkeyhint="done" />
-            <ValidationMessage For="() => editingTask.Title" />
-        </EditForm>
-    </div>
 
-    <div class="task-chips">
-        <button type="button" class="task-chip">
-            <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
-            Priority
-        </button>
-        <button type="button" class="task-chip">
-            <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
-            Deadline
-        </button>
-        <button type="button" class="task-chip">
-            <i class="ph-duotone ph-clock" aria-hidden="true"></i>
-            Estimate time
-        </button>
-        <button type="button" class="task-chip">
-            <i class="ph-duotone ph-bell" aria-hidden="true"></i>
-            Reminder
-        </button>
+        <div class="task-header-content">
+            <EditForm EditContext="editContext" OnValidSubmit="SubmitAsync">
+                <DataAnnotationsValidator />
+                <InputText class="sheet-input" @bind-Value="editingTask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Task title" maxlength="100" enterkeyhint="done" />
+                <ValidationMessage For="() => editingTask.Title" />
+            </EditForm>
+            <div class="task-meta-chips">
+                <button type="button" class="chip chip-task-meta">
+                    <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
+                    Priority
+                </button>
+                <button type="button" class="chip chip-task-meta">
+                    <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
+                    Deadline
+                </button>
+                <button type="button" class="chip chip-task-meta">
+                    <i class="ph-duotone ph-clock" aria-hidden="true"></i>
+                    Estimate time
+                </button>
+                <button type="button" class="chip chip-task-meta">
+                    <i class="ph-duotone ph-bell" aria-hidden="true"></i>
+                    Reminder
+                </button>
+            </div>
+        </div>
     </div>
 </BottomSheet>
 
@@ -35,6 +37,7 @@
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public TaskItem Item { get; set; }
     [Parameter] public EventCallback<TaskItem> OnRename { get; set; }
+    private BottomSheet sheet;
 
     private TaskItem editingTask = new();
     private EditContext editContext = new(new TaskItem());
@@ -50,6 +53,12 @@
             savedTitle = editingTask.Title;
         }
         wasOpen = Open;
+    }
+
+    private async Task SubmitAsync()
+    {
+        await SaveTitleAsync();
+        await sheet.Close();
     }
 
     private async Task AutoSaveTitleAsync()
