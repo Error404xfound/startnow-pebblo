@@ -1,0 +1,76 @@
+/* CSS for TaskItemCard component */
+.task-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    flex: 1;
+    min-width: 0;
+}
+
+.task-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-8);
+}
+
+.task-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+
+.task-title {
+    color: var(--color-primary-text);
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+}
+
+.task-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.task-label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1rem;
+}
+
+    .task-label i {
+        font-size: 1rem;
+    }
+
+.coin-reward {
+    color: var(--color-primary-text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1rem;
+
+}
+
+.progress-label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+    .progress-label i {
+        font-size: 0.75rem;
+    }
+
+.task-progress {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-8);
+    align-items: center;
+}
+
+.progress-track {
+    flex: 1;
+}

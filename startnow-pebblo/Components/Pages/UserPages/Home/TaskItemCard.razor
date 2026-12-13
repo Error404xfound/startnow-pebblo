@@ -9,24 +9,24 @@
                 <div class="task-meta">
                     @if (Item.Priority != null)
                     {
-                        <span class="priority-label @GetPriorityClass()">
+                        <p class="task-label @GetPriorityClass()">
                             <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
                             @Item.Priority
-                        </span>
+                        </p>
                     }
                     @if (Item.Deadline != null)
                     {
-                        <span>
+                        <p class="task-label">
                             <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
                             @FormatDeadline(Item.Deadline.Value)
-                        </span>
+                        </p>
                     }
                     @if (Item.EstimatedTime != null)
                     {
-                        <span>
+                        <p class="task-label">
                             <i class="ph-duotone ph-clock" aria-hidden="true"></i>
                             @FormatEstimatedTime(Item.EstimatedTime.Value)
-                        </span>
+                        </p>
                     }
                 </div>
             </div>
@@ -39,7 +39,7 @@
             <div class="progress-track">
                 <div class="progress-fill" style="width: 0%"></div>
             </div>
-            <p class="progress-label">
+            <p class="task-label progress-label">
                 <i class="ph-duotone ph-tree-view" aria-hidden="true"></i>
                 @completedSubtaskCount/@totalSubtaskCount
             </p>
