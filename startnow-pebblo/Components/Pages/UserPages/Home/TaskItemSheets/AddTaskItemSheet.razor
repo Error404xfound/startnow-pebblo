@@ -1,0 +1,39 @@
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Add task">
+    <EditForm Model="newTask" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <div class="sheet-field">
+            <InputText class="sheet-input" @bind-Value="newTask.Title" placeholder="e.g. Order food" maxlength="100" enterkeyhint="done" />
+            <ValidationMessage For="() => newTask.Title" />
+        </div>
+    </EditForm>
+    <button type="button" class="btn btn-wide btn-secondary task-template-btn">
+        <i class="ph-duotone ph-notepad" aria-hidden="true"></i>
+        <span>Use a template</span>
+    </button>
+</BottomSheet>
+
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public EventCallback<TaskItem> OnSave { get; set; }
+
+    private BottomSheet sheet;
+    private TaskItem newTask = new();
+    private bool saving;
+
+    private async Task SaveAsync()
+    {
+        if (saving)
+        {
+            return;    
+        }
+
+        saving = true;
+        await OnSave.InvokeAsync(newTask);
+        await sheet.Close();
+
+        newTask = new();
+        saving = false;
+    }
+}

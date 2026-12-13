@@ -8,7 +8,7 @@ namespace startnow_pebblo.Domain
         [StringLength(100, ErrorMessage = "Title cannot be more than 100 characters")]
         public string Title { get; set; } = string.Empty;
 
-        public PriorityType Priority { get; set; }
+        public PriorityType? Priority { get; set; }
 
         public DateTime? Deadline { get; set; }
 

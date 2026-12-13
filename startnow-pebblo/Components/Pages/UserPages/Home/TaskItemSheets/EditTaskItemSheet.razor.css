@@ -1,0 +1,79 @@
+/* CSS for EditTaskItemSheet component */
+.task-header {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-12);
+}
+
+.task-header-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-width: 0;
+    flex: 1;
+}
+
+.task-title-row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-8);
+}
+
+.task-title-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-title-row .icon-btn {
+    display: flex;
+    align-items: center;
+    height: 2.25rem; /* Matches .sheet-input line-height */
+}
+
+.task-meta-chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-12);
+    overflow-x: auto;
+    scrollbar-width: none;
+    filter: drop-shadow(var(--shadow-tertiary)); /* Needed as overflow-x cuts off the shadow */
+
+    /* Left: sheet padding (20px) + icon (32px) + gap (12px) = 64px (--space-64) */
+    padding-left: var(--space-64);
+    margin-left: calc(var(--space-64) * -1);
+    scroll-padding-left: var(--space-64);
+    /* Right: sheet padding (20px) */
+    padding-right: var(--space-20);
+    margin-right: calc(var(--space-20) * -1);
+    scroll-padding-right: var(--space-20);
+}
+
+.sheet-back {
+    margin-bottom: var(--space-12);
+}
+
+.subtasks {
+    margin-top: var(--space-28);
+}
+
+.subtasks-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+}
+
+.subtasks-title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+.subtask-btns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin-top: var(--space-16);
+}

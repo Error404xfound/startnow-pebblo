@@ -1,0 +1,109 @@
+﻿<section class="card card-task" @onclick="OnClick">
+    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete task" @onclick:stopPropagation="true">
+        <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+    </button>
+    <div class="task-main">
+        <div class="task-content">
+            <div class="task-text">
+                <p class="task-title">@Item.Title</p>
+                <div class="task-meta">
+                    @if (Item.Priority != null)
+                    {
+                        <p class="task-label @GetPriorityClass()">
+                            <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
+                            @Item.Priority
+                        </p>
+                    }
+                    @if (Item.Deadline != null)
+                    {
+                        <p class="task-label">
+                            <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
+                            @FormatDeadline(Item.Deadline.Value)
+                        </p>
+                    }
+                    @if (Item.EstimatedTime != null)
+                    {
+                        <p class="task-label">
+                            <i class="ph-duotone ph-clock" aria-hidden="true"></i>
+                            @FormatEstimatedTime(Item.EstimatedTime.Value)
+                        </p>
+                    }
+                </div>
+            </div>
+            <div class="chip chip-coin">
+                <i class="ph-duotone ph-coins" aria-hidden="true"></i>
+                <p class="coin-reward">+@Item.CoinValue</p>
+            </div>
+        </div>
+        @if (totalSubtaskCount > 0)
+        {
+            <div class="task-progress">
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                <p class="task-label progress-label">
+                    <i class="ph-duotone ph-tree-view" aria-hidden="true"></i>
+                    @completedSubtaskCount/@totalSubtaskCount
+                </p>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public TaskItem Item { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private int completedSubtaskCount { get; set; }
+    private int totalSubtaskCount { get; set; }
+
+    
+    private string GetPriorityClass()
+    {
+        if (Item.Priority == PriorityType.High)
+        {
+            return "priority-high";
+        }
+        else if (Item.Priority == PriorityType.Moderate)
+        {
+            return "priority-mid";
+        }
+        else
+        {
+            return "priority-low";
+        }
+    }
+
+    private string FormatDeadline(DateTime deadline)
+    {
+        int days = (deadline.Date - DateTime.Today).Days;
+
+        if (days == 0)
+        {
+            return "Due today";
+        }
+        else if (days == 1)
+        {
+            return "Due tomorrow";
+        }
+        else
+        {
+            return "Due " + deadline.ToString("d MMM");
+        }
+    }
+
+    private string FormatEstimatedTime(int minutes)
+    {
+        int hours = minutes / 60;
+        int mins = minutes % 60;
+
+        if (hours > 0)
+        {
+            return hours + "hr " + mins + "mins";
+        }
+        else
+        {
+            return mins + "mins";
+        }
+    }
+}

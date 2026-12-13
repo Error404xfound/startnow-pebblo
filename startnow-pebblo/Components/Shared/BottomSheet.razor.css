@@ -14,7 +14,7 @@
     max-height: 85dvh;
     display: flex;
     flex-direction: column;
-    background: var(--color-component);
+    background: var(--color-pages);
     border-radius: var(--radius-md) var(--radius-md) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     z-index: var(--z-sheet);
@@ -80,7 +80,7 @@
 .sheet-body {
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0 var(--space-20) var(--space-24);
+    padding: 0 var(--space-20) var(--space-48);
 }
 
 /* For tablets and desktop: centred dialog, no handle */
@@ -107,7 +107,7 @@
     }
 
     .sheet-body {
-        padding-top: var(--space-24);
+        padding-block: var(--space-24);
         scrollbar-width: none;
     }
 }

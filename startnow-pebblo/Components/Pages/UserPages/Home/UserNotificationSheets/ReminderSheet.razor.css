@@ -1,0 +1,4 @@
+/* CSS for ReminderTaskItemSheet component */
+.reminder-input {
+    margin-top: var(--space-20);
+}
