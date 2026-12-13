@@ -1,4 +1,5 @@
-﻿@using Microsoft.EntityFrameworkCore
+﻿@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
 @using startnow_pebblo.Domain
 @using startnow_pebblo.Data
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
@@ -263,6 +264,7 @@ else
         {
             var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
             var userName = authState.User.Identity?.Name ?? "unknown";
+                        var adminId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             var now = DateTime.Now;
 
             using var db = DbFactory.CreateDbContext();
@@ -273,7 +275,8 @@ else
             if (TemplateId == 0)
             {
                 saved = template;
-                saved.CreatedBy = userName;
+                saved.AdminId = adminId;
+                                saved.CreatedBy = userName;
                 saved.DateCreated = now;
                 saved.UpdatedBy = userName;
                 saved.DateUpdated = now;
