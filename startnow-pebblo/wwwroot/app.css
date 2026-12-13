@@ -155,6 +155,19 @@ h1:focus {
     --bs-btn-active-border-color: var(--color-primary-active);
 }
 
+.btn-outline-primary {
+    --bs-btn-color: var(--color-primary-text);
+    --bs-btn-bg: var(--color-component);
+    --bs-btn-border-color: var(--color-accent);
+    --bs-btn-border-width: 2px;
+    --bs-btn-hover-color: var(--color-primary-text);
+    --bs-btn-hover-bg: var(--color-component);
+    --bs-btn-hover-border-color: var(--color-primary);
+    --bs-btn-active-color: var(--color-primary-text);
+    --bs-btn-active-bg: var(--color-accent);
+    --bs-btn-active-border-color: var(--color-primary);
+}
+
 .btn-secondary {
     --bs-btn-color: var(--color-secondary-text);
     --bs-btn-bg: var(--color-component);
