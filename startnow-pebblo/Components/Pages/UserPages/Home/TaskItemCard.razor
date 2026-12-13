@@ -1,4 +1,4 @@
-﻿<section class="card card-task">
+﻿<section class="card card-task" @onclick="OnClick">
     <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete task">
         <i class="ph-duotone ph-circle" aria-hidden="true"></i>
     </button>
@@ -52,6 +52,7 @@
 
 @code {
     [Parameter, EditorRequired] public TaskItem Item { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
 
     private int completedSubtaskCount { get; set; }
     private int totalSubtaskCount { get; set; }

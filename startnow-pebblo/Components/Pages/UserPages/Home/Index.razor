@@ -46,7 +46,7 @@
             <div class="tasks">
                 @foreach (var task in tasks)
                 {
-                    <TaskItemCard Item="task"></TaskItemCard>
+                    <TaskItemCard Item="task" OnClick="() => OpenEditTaskItemSheet(task)"></TaskItemCard>
                 }
             </div>
 
@@ -55,6 +55,7 @@
             </button>
 
             <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
+            <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen" Item="selectedTask" OnRename="RenameTaskAsync"></EditTaskItemSheet>
 
         </section>
 
@@ -73,6 +74,8 @@
     private string? userId;
     private string displayName ="";
     private bool isDataLoaded;
+    private TaskItem? selectedTask;
+    private bool editTaskItemSheetOpen;
 
     private bool filterTaskListSheetOpen;
     private bool sortTaskListSheetOpen;
@@ -191,9 +194,28 @@
         selectedList = taskLists.First(l => l.Id == list.Id);
     }
 
+    private async Task RenameTaskAsync(TaskItem edittedTask)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var task = await context.TaskItem.FirstAsync(t => t.Id == edittedTask.Id && t.TaskList.UserId == userId);
+        task.Title = edittedTask.Title;
+        task.UpdatedBy = userId;
+        task.DateUpdated = DateTime.Now;
+        await context.SaveChangesAsync();
+
+        await LoadTaskAsync();
+    } 
+
+
     private void OpenAddTaskListSheet()
     {
         addTaskListSheetOpen = true;
+    }
+
+    private void OpenEditTaskItemSheet(TaskItem task)
+    {
+        selectedTask = task;
+        editTaskItemSheetOpen = true;
     }
 
     private void OpenFilterTaskListSheet()

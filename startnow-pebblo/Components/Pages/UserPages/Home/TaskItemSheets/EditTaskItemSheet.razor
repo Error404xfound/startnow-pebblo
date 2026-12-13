@@ -1,0 +1,73 @@
+﻿<BottomSheet Open="Open" OpenChanged="OpenChanged" Title="Edit task">
+    <div class="task-header">
+        <button type="button" class="task-check" aria-label="Complete task">
+            <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+        </button>
+        <EditForm EditContext="editContext" OnValidSubmit="SaveTitleAsync">
+            <DataAnnotationsValidator />
+            <InputText class="sheet-input" @bind-Value="editingTask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Task title" maxlength="100" enterkeyhint="done" />
+            <ValidationMessage For="() => editingTask.Title" />
+        </EditForm>
+    </div>
+
+    <div class="task-chips">
+        <button type="button" class="task-chip">
+            <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
+            Priority
+        </button>
+        <button type="button" class="task-chip">
+            <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
+            Deadline
+        </button>
+        <button type="button" class="task-chip">
+            <i class="ph-duotone ph-clock" aria-hidden="true"></i>
+            Estimate time
+        </button>
+        <button type="button" class="task-chip">
+            <i class="ph-duotone ph-bell" aria-hidden="true"></i>
+            Reminder
+        </button>
+    </div>
+</BottomSheet>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public TaskItem Item { get; set; }
+    [Parameter] public EventCallback<TaskItem> OnRename { get; set; }
+
+    private TaskItem editingTask = new();
+    private EditContext editContext = new(new TaskItem());
+    private string savedTitle = "";
+    private bool wasOpen;
+
+    protected override void OnParametersSet()
+    {
+        if (Open && !wasOpen)
+        {
+            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title };
+            editContext = new EditContext(editingTask);
+            savedTitle = editingTask.Title;
+        }
+        wasOpen = Open;
+    }
+
+    private async Task AutoSaveTitleAsync()
+    {
+        if (editContext.Validate())
+        {
+            await SaveTitleAsync();
+        }
+    }
+
+    private async Task SaveTitleAsync()
+    {
+        if (editingTask.Title == savedTitle)
+        {
+            return;
+        }
+
+        savedTitle = editingTask.Title;
+        await OnRename.InvokeAsync(editingTask);
+    }
+}
