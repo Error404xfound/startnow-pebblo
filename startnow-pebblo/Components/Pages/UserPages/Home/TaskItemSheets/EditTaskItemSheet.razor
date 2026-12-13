@@ -13,7 +13,7 @@
                 <i class="ph-duotone ph-circle" aria-hidden="true"></i>
             </button>
 
-            <div class="task-header-content">
+            <div class="task-header-content">   
                 <div class="task-title-row">
                     <div class="task-title-field">
                         <EditForm EditContext="editContext" OnValidSubmit="SubmitAsync">
@@ -46,6 +46,30 @@
                 </div>
             </div>
         </div>
+
+        
+        <section class="subtasks">
+            <div class="subtasks-header">
+                <h3 class="subtasks-title">Subtasks</h3>
+                <button type="button" class="icon-btn" aria-label="Collapse subtasks" aria-expanded="true">
+                    <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="subtask-btns">
+                <button type="button" class="btn btn-wide btn-primary">
+                    <i class="ph-duotone ph-magic-wand" aria-hidden="true"></i>
+                    <span>Quick breakdown</span>
+                </button>
+                <button type="button" class="btn btn-wide btn-outline-primary">
+                    <i class="ph-duotone ph-paperclip" aria-hidden="true"></i>
+                    <span>Tailored breakdown</span>
+                </button>
+                <button type="button" class="btn btn-wide btn-secondary">
+                    <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
+                    <span>Add subtask</span>
+                </button>
+            </div>
+        </section>
     }
     else if (currentView == SheetView.Options)
     {
