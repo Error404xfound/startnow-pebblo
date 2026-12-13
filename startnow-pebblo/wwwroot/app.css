@@ -221,6 +221,10 @@ h1:focus {
     color: var(--color-secondary-text);
 }
 
+.icon-btn-large i {
+    font-size: 2rem;
+}
+
 .list-tabs {
     position: relative;
     display: flex;
@@ -389,6 +393,19 @@ textarea.form-control {
     font-size: 0.875rem;
     line-height: 1rem;
     font-weight: 700;
+}
+.chip-task-meta {
+    background-color: var(--color-component);
+    border: 0;
+    box-shadow: none;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--color-secondary-text);
+    font-weight: 400;
+}
+
+.chip-task-meta i {
+    font-size: 1.5rem;
 }
 
 .chip-coin {
