@@ -1,8 +1,9 @@
 ﻿@page "/home"
 @rendermode InteractiveServer
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using startnow_pebblo.Components.Pages.UserPages.Home.TaskItemSheets
 @using startnow_pebblo.Components.Pages.UserPages.Home.TaskListSheets
-@using startnow_pebblo Components.Pages.UserPages.Home.TaskItemSheets
+@using startnow_pebblo.Components.Pages.UserPages.Home.TaskItemSheets
 
 <PageTitle>Home</PageTitle>
 <HomeHeader DisplayName=@displayName />
@@ -48,6 +49,13 @@
                     <TaskItemCard Item="task"></TaskItemCard>
                 }
             </div>
+
+            <button type="button" class="add-task-btn" aria-label="Add task" @onclick="OpenAddTaskItemSheet">
+                <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
+            </button>
+
+            <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
+
         </section>
 
         <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync" OnDelete="DeleteListAsync"></OptionsTaskListSheet>
@@ -70,6 +78,7 @@
     private bool sortTaskListSheetOpen;
     private bool optionsTaskListSheetOpen;
     private bool addTaskListSheetOpen;
+    private bool addTaskItemSheetOpen;
 
 
     protected override async Task OnInitializedAsync()
@@ -121,6 +130,22 @@
         {
             await LoadTaskAsync();
         }
+    }
+
+    private async Task AddTaskItemAsync(TaskItem newTask)
+    {
+        using var context = DbFactory.CreateDbContext();
+        newTask.TaskListId = selectedList!.Id;
+        newTask.CoinValue = 10;
+        newTask.CreatedBy = userId;
+        newTask.UpdatedBy = userId;
+        newTask.DateCreated = DateTime.Now;
+        newTask.DateUpdated = DateTime.Now;
+
+        context.Add(newTask);
+        await context.SaveChangesAsync();
+
+        await LoadTaskAsync();
     }
 
     private async Task AddListAsync(TaskList newList)
@@ -184,5 +209,10 @@
     private void OpenOptionsTaskListSheet()
     {
         optionsTaskListSheetOpen = true;
+    }
+
+    private void OpenAddTaskItemSheet()
+    {
+        addTaskItemSheetOpen = true;    
     }
 }
