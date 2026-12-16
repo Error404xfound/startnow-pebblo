@@ -24,9 +24,18 @@
                             <ValidationMessage For="() => editingTask.Title" />
                         </EditForm>
                     </div>
-                    <button type="button" class="icon-btn" aria-label="Task options" @onclick="() => ShowView(SheetView.Options)">
+                    <div class="popover-anchor">
+                        <button type="button" class="icon-btn" aria-label="Task options" @onclick="() => optionsOpen = true">
                         <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
                     </button>
+
+                        <Popover @bind-Open="optionsOpen" Label="Task options"> 
+                            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">
+                                <i class="ph-duotone ph-trash" aria-hidden="true"></i>
+                                <span>Delete task</span>
+                            </button>
+                        </Popover>
+                </div>
                 </div>
                 <div class="task-meta-chips">
                     <button type="button" class="chip chip-task-meta">
