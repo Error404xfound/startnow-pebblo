@@ -1,9 +1,0 @@
-﻿<BottomSheet Open="Open" OpenChanged="OpenChanged" Title="Reminder">
-    <h2>Reminder</h2>
-    <input type="datetime-local" class="form-control reminder-input" aria-label="Reminder" />
-</BottomSheet>
-
-@code {
-    [Parameter] public bool Open { get; set; }
-    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
-}
