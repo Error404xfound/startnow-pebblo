@@ -407,6 +407,10 @@ textarea.form-control {
     color: var(--color-low-priority);
 }
 
+.popover-anchor {
+    position: relative;
+    display: inline-block;
+}
 
 .chip {
     display: inline-flex;
@@ -420,6 +424,12 @@ textarea.form-control {
     line-height: 1rem;
     font-weight: 700;
 }
+
+.chip-task-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
 .chip-task-meta {
     background-color: var(--color-component);
     border: 0;
@@ -430,9 +440,9 @@ textarea.form-control {
     font-weight: 400;
 }
 
-.chip-task-meta i {
-    font-size: 1.5rem;
-}
+    .chip-task-meta i {
+        font-size: 1.5rem;
+    }
 
 .chip-coin {
     background: var(--color-accent);
@@ -440,10 +450,53 @@ textarea.form-control {
 
     .chip-coin i {
         font-size: 1rem;
+        color: var(--color-primary-text);
     }
 
 .chip-complete {
     background: var(--color-complete-accent);
+}
+
+
+.chip-date-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+    .chip-date-input::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+
+
+.chip-number-input {
+    field-sizing: content;
+    border: none;
+    background: transparent;
+    color: var(--color-primary-text);
+}
+
+    .chip-number-input::-webkit-outer-spin-button,
+    .chip-number-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+
+    }
+
+    .chip-number-input:focus {
+        outline: none;
+    }
+
+.chip-number-input::placeholder {
+    color: var(--color-secondary-text);
 }
 
 .progress-track {
