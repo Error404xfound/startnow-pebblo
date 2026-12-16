@@ -54,7 +54,14 @@
             </button>
 
             <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
-            <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen" Item="selectedTask" OnRename="RenameTaskAsync" OnDelete="DeleteTaskAsync"></EditTaskItemSheet>
+            <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen"
+                               Item="selectedTask"
+                               ReminderTime="selectedTaskReminder"
+                               OnRename="RenameTaskAsync"
+                               OnSetDeadline="SetTaskDeadlineAsync"
+                               OnSetEstimatedTime="SetEstimatedTimeAsync"
+                               OnSetReminder="SetTaskReminderAsync"
+                               OnDelete="DeleteTaskAsync"></EditTaskItemSheet>
 
         </section>
 
@@ -71,9 +78,10 @@
     private TaskList? selectedList;
     private List<TaskItem> tasks = new();
     private string? userId;
-    private string displayName ="";
+    private string displayName;
     private bool isDataLoaded;
     private TaskItem? selectedTask;
+    private DateTime? selectedTaskReminder;
     private bool editTaskItemSheetOpen;
 
     private bool filterTaskListSheetOpen;
@@ -169,7 +177,7 @@
 
     private async Task DeleteListAsync(int listId)
     {
-        using var context = DbFactory.CreateDbContext();   
+        using var context = DbFactory.CreateDbContext();
         //TODO: Add guard against deleting list if it is the last one in the future
         var list = await context.TaskList.FirstAsync(l => l.Id == listId && l.UserId == userId);
 
@@ -193,17 +201,101 @@
         selectedList = taskLists.First(l => l.Id == list.Id);
     }
 
-    private async Task RenameTaskAsync(TaskItem edittedTask)
+    private async Task RenameTaskAsync(TaskItem editedTask)
     {
         using var context = DbFactory.CreateDbContext();
-        var task = await context.TaskItem.FirstAsync(t => t.Id == edittedTask.Id && t.TaskList.UserId == userId);
-        task.Title = edittedTask.Title;
+        var task = await context.TaskItem.FirstAsync(t => t.Id == editedTask.Id && t.TaskList.UserId == userId);
+        task.Title = editedTask.Title;
         task.UpdatedBy = userId;
         task.DateUpdated = DateTime.Now;
-        await context.SaveChangesAsync();
 
+        var notifs = await context.UserNotification
+            .Where(n => n.TaskItemId == editedTask.Id)
+            .ToListAsync();
+
+        foreach (var notif in notifs)
+        {
+            notif.Title = editedTask.Title;
+            notif.UpdatedBy = userId;
+            notif.DateUpdated = DateTime.Now;
+        }
+
+        await context.SaveChangesAsync();
         await LoadTaskAsync();
-    } 
+    }
+
+    private async Task SetTaskDeadlineAsync(DateTime? deadline)
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
+        task.Deadline = deadline;
+        task.UpdatedBy = userId;
+        task.DateUpdated = DateTime.Now;
+
+        await UpsertNotifAsync(context, task, NotifType.Deadline, deadline);
+
+        await context.SaveChangesAsync();
+        await LoadTaskAsync();
+    }
+
+    private async Task SetEstimatedTimeAsync(int? estimatedTime)
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
+        task.EstimatedTime = estimatedTime;
+        task.UpdatedBy = userId;
+        task.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadTaskAsync();
+    }
+
+    private async Task SetTaskReminderAsync(DateTime? reminderTime)
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        await UpsertNotifAsync(context, selectedTask!, NotifType.Reminder, reminderTime);
+
+        await context.SaveChangesAsync();
+    }
+
+    private async Task UpsertNotifAsync(ApplicationDbContext context, TaskItem task, NotifType type, DateTime? notifyTime)
+    {
+        var existing = await context.UserNotification.FirstOrDefaultAsync(n => n.TaskItemId == task.Id && n.Type == type);
+
+        if (notifyTime == null)
+        {
+            if (existing != null)
+            {
+                context.Remove(existing);
+            }
+        }
+        else if (existing != null)
+        {
+            existing.NotifyTime = notifyTime.Value;
+            existing.Title = task.Title;
+            existing.IsRead = false;
+            existing.UpdatedBy = userId;
+            existing.DateUpdated = DateTime.Now;
+        }
+        else
+        {
+            context.Add(new UserNotification
+            {
+                TaskItemId = task.Id,
+                Title = task.Title,
+                Type = type,
+                NotifyTime = notifyTime.Value,
+                IsRead = false,
+                CreatedBy = userId,
+                UpdatedBy = userId,
+                DateCreated = DateTime.Now,
+                DateUpdated = DateTime.Now
+            });
+        }
+    }
 
     private async Task DeleteTaskAsync(int taskId)
     {
@@ -221,9 +313,16 @@
         addTaskListSheetOpen = true;
     }
 
-    private void OpenEditTaskItemSheet(TaskItem task)
+    private async Task OpenEditTaskItemSheet(TaskItem task)
     {
         selectedTask = task;
+        using var context = DbFactory.CreateDbContext();
+        selectedTaskReminder = await context.UserNotification
+            .AsNoTracking()
+            .Where(n => n.TaskItemId == task.Id && n.Type == NotifType.Reminder)
+            .Select(n => (DateTime?)n.NotifyTime)
+            .FirstOrDefaultAsync();
+
         editTaskItemSheetOpen = true;
     }
 
@@ -239,11 +338,11 @@
 
     private void OpenOptionsTaskListSheet()
     {
-        optionsTaskListSheetOpen = true;
+        optionsTaskListSheetOpen = true;    
     }
 
     private void OpenAddTaskItemSheet()
     {
-        addTaskItemSheetOpen = true;    
+        addTaskItemSheetOpen = true;
     }
 }
