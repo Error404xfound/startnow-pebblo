@@ -33,7 +33,7 @@
     /* Shadows */
     --shadow-tertiary: 0 4px 4px rgba(87, 33, 10, 0.08); /* components: cards, inputs */
     --shadow-secondary: 0 4px 4px rgba(87, 33, 10, 0.16); /* buttons */
-    --shadow-primary: 0 4px 4px rgba(87, 33, 10, 0.24); /* floating: dialogs */
+    --shadow-primary: 0 8px 8px rgba(87, 33, 10, 0.32); /* floating: dialogs */
     /* Fonts */
     --font-heading: 'Baloo 2', 'Nunito', sans-serif;
     --font-body: 'Nunito', sans-serif;
@@ -61,6 +61,8 @@
     --z-tabbar: 100;
     --z-backdrop: 1000;
     --z-sheet: 1010;
+    --z-popover-close: 1011;
+    --z-popover: 1012;
 }
 
 /* Base */
