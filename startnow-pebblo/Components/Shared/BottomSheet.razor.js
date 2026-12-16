@@ -1,9 +1,23 @@
-﻿export function openSheet(sheet, handle, dotNetRef) {
+﻿let observer = null;
+export function openSheet(sheet, handle, dotNetRef) {
     var startY = 0;
     var distanceTravelled = 0;
     var dragging = false;
 
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = "hidden"; //lock page behind
+
+    function focusAutoInput() { 
+        const input = sheet.querySelector("[autofocus]"); // gets the autofous attribute
+        if (input) input.focus(); // focuses on that input field
+    };
+
+    requestAnimationFrame(focusAutoInput); // waits until sheet is drawn
+
+    observer?.disconnect() // ensures that any left over observer is disconnected
+    observer = new MutationObserver(focusAutoInput); //triggers focusAutoInput whenever changes occur
+    observer.observe(sheet, { childList: true, subtree: true });
+    // ^ makes the changes specifically on the html elements of sheets while also the nested elements in it
+
 
     function startDrag(e) {
         dragging = true;
@@ -46,4 +60,6 @@
 
 export function closeSheet() {
     document.body.style.overflow = "";
+    observer?.disconnect();
+    observer = null;
 }
