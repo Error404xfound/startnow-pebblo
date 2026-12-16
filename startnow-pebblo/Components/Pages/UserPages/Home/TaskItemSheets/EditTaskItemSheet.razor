@@ -45,7 +45,7 @@
                         <span>@(editingTask.Deadline?.ToString("d MMM yyyy") ?? "Deadline")</span>
                         <input type="date" class="chip-date-input" @bind-value="editingTask.Deadline" @bind-value:after="SetDeadlineAsync"/>
                     </label>
-                    <label type="button" class="chip chip-task-meta chip-task-wrapper">
+                    <label class="chip chip-task-meta chip-task-wrapper">
                         <i class="ph-duotone ph-clock" aria-hidden="true"></i>
                         <div class="time-signature">
                             <input type="number" class="chip-number-input" min="1" max="6000" placeholder="Estimated time" @bind-value="editingTask.EstimatedTime" @bind-value:after="SetEstimatedTimeAsync" />
