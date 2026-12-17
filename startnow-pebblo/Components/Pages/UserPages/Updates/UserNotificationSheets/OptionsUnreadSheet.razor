@@ -1,0 +1,10 @@
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Unead notifications option">
+
+</BottomSheet>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+
+    private BottomSheet sheet;
+}
