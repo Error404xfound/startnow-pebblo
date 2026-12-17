@@ -60,9 +60,16 @@
 
     private string GetPriorityClass()
     {
-        if (Item.Priority == PriorityType.High)
+        switch (Item.Priority)
         {
+            case PriorityType.Low:
+                return "priority-low";
+            case PriorityType.Moderate:
+                return "priority-mid";
+            case PriorityType.High:
                 return "priority-high";
+            default:
+                return "";
         }
     }
 
