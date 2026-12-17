@@ -1,0 +1,121 @@
+﻿@page "/updates"
+@rendermode InteractiveServer
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using startnow_pebblo.Components.Pages.UserPages.Updates.UserNotificationSheets
+
+<PageTitle>Updates</PageTitle>
+<PageHeader Title="Updates" />
+
+@if (isDataLoaded)
+{
+    <section class="unread-notifs-section">
+        <SectionHeader Title="Unread">
+            <Actions>
+                <button type="button" class="icon-btn" aria-label="Unread notifications option" @onclick="() => optionsUnreadSheetOpen = true">
+                    <i class="ph-duotone ph-dots-three-outline-vertical"></i>
+                </button>
+            </Actions>
+        </SectionHeader>
+        <div class="notifs">
+            @foreach (var notif in notifs.Where(n => n.IsRead == false))
+            {
+                <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
+            }
+        </div>
+        <OptionsUnreadSheet @bind-Open="optionsUnreadSheetOpen" OnMarkAllRead="MarkAllReadAsync" OnDeleteAll="() => DeleteAllAsync(isRead: false)"></OptionsUnreadSheet>
+    </section>
+
+    <section class="read-notifs-section">
+        <SectionHeader Title="Read">
+            <Actions>
+                <button type="button" class="icon-btn" aria-label="Read notifications option" @onclick="() => optionsReadSheetOpen = true">
+                    <i class="ph-duotone ph-dots-three-outline-vertical"></i>
+                </button>
+            </Actions>
+        </SectionHeader>
+        <div class="notifs">
+            @foreach (var notif in notifs.Where(n => n.IsRead == true))
+            {
+                <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
+            }
+        </div>
+        <OptionsReadSheet @bind-Open="optionsReadSheetOpen" OnDeleteAll="() => DeleteAllAsync(isRead: true)"></OptionsReadSheet>
+    </section>
+}
+
+@code {
+    private string? userId;
+    private List<UserNotification> notifs = new();
+
+    private bool isDataLoaded;
+    private bool optionsReadSheetOpen;
+    private bool optionsUnreadSheetOpen;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync(); // ask and identity identifies who is logged in currently and their details
+        var user = authState.User; //gets user (authState does not have the method for FindFirst so this is needed first)
+        var userIdClaim = user.FindFirst("userId"); // finds first match
+        if ( userIdClaim != null)
+        {
+            userId = userIdClaim.Value; // attributes it to userId is the claim is not null
+        }
+
+        await LoadNotifsAsync();
+        isDataLoaded = true;
+    }
+
+    private async Task LoadNotifsAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        notifs = await context.UserNotification
+            .AsNoTracking() // read only
+            .Where(n => n.TaskItem.TaskList.UserId == userId && n.NotifyTime <= DateTime.Now)
+            .OrderBy(n => n.NotifyTime)
+            .ToListAsync(); // return list
+    }
+
+    private async Task ToggleReadAsync(UserNotification notif)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var existing = await context.UserNotification.FirstAsync(n => n.TaskItem.TaskList.UserId == userId && n.Id == notif.Id);
+        existing.IsRead = !existing.IsRead;
+        existing.UpdatedBy = userId;
+        existing.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadNotifsAsync();
+    }
+
+    private async Task MarkAllReadAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        var notifsToRead = await context.UserNotification
+            .Where(n => n.TaskItem.TaskList.UserId == userId && n.NotifyTime <= DateTime.Now && n.IsRead == false)
+            .ToListAsync();
+
+        foreach (var notif in notifsToRead)
+        {
+            notif.IsRead = true;
+            notif.DateUpdated = DateTime.Now;
+            notif.UpdatedBy = userId;
+        }
+
+        await context.SaveChangesAsync();
+        await LoadNotifsAsync();
+    }
+
+    private async Task DeleteAllAsync(bool isRead)
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        var notifsToDelete = await context.UserNotification
+            .Where(n => n.TaskItem.TaskList.UserId == userId && n.IsRead == isRead && n.NotifyTime <= DateTime.Now)
+            .ToListAsync();
+
+        context.UserNotification.RemoveRange(notifsToDelete);
+        await context.SaveChangesAsync();
+        await LoadNotifsAsync();
+    }
+}

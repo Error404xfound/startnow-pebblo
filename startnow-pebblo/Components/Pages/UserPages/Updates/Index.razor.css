@@ -1,0 +1,11 @@
+/* CSS for Index component */
+.read-notifs-section {
+    margin-top: var(--space-32);
+}
+
+.notifs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-20);
+}

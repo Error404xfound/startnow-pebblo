@@ -1,0 +1,33 @@
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Unread notifications option">
+    <div class="list-btns">
+        <button type="button" class="btn btn-wide btn-secondary" @onclick="MarkAllReadAsync">
+            <i class="ph-duotone ph-checks" aria-hidden="true"></i>
+            <span>Mark notifications as read</span>
+        </button>
+        <button type="button" class="btn btn-wide btn-danger" @onclick="DeleteAllAsync">
+            <i class="ph-duotone ph-trash" aria-hidden="true"></i>
+            <span>Delete unread notifications</span>
+        </button>
+    </div>
+</BottomSheet>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public EventCallback OnDeleteAll { get; set; }
+    [Parameter] public EventCallback OnMarkAllRead { get; set; }
+
+    private BottomSheet sheet;
+
+    private async Task MarkAllReadAsync()
+    {
+        await OnMarkAllRead.InvokeAsync();
+        await sheet.Close();
+    }
+
+    private async Task DeleteAllAsync()
+    {
+        await OnDeleteAll.InvokeAsync();
+        await sheet.Close();
+    }
+}
