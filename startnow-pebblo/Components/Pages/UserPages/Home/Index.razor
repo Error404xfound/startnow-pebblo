@@ -175,11 +175,11 @@
         await SelectListAsync(taskLists.First(l => l.Id == newList.Id));
     }
 
-    private async Task DeleteListAsync(int listId)
+    private async Task DeleteListAsync()
     {
         using var context = DbFactory.CreateDbContext();
         //TODO: Add guard against deleting list if it is the last one in the future
-        var list = await context.TaskList.FirstAsync(l => l.Id == listId && l.UserId == userId);
+        var list = await context.TaskList.FirstAsync(l => l.Id == selectedList!.Id && l.UserId == userId);
 
         context.Remove(list);
         await context.SaveChangesAsync();
@@ -188,11 +188,11 @@
         await SelectListAsync(taskLists.FirstOrDefault());
     }
 
-    private async Task RenameListAsync(TaskList editedList)
+    private async Task RenameListAsync(string title)
     {
         using var context = DbFactory.CreateDbContext();
-        var list = await context.TaskList.FirstAsync(l => l.Id == editedList.Id && l.UserId == userId);
-        list.Title = editedList.Title;
+        var list = await context.TaskList.FirstAsync(l => l.Id == selectedList!.Id && l.UserId == userId);
+        list.Title = title;
         list.DateUpdated = DateTime.Now;
         list.UpdatedBy = userId;
         await context.SaveChangesAsync();
@@ -201,21 +201,21 @@
         selectedList = taskLists.First(l => l.Id == list.Id);
     }
 
-    private async Task RenameTaskAsync(TaskItem editedTask)
+    private async Task RenameTaskAsync(string title)
     {
         using var context = DbFactory.CreateDbContext();
-        var task = await context.TaskItem.FirstAsync(t => t.Id == editedTask.Id && t.TaskList.UserId == userId);
-        task.Title = editedTask.Title;
+        var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
+        task.Title = title;
         task.UpdatedBy = userId;
         task.DateUpdated = DateTime.Now;
 
         var notifs = await context.UserNotification
-            .Where(n => n.TaskItemId == editedTask.Id)
+            .Where(n => n.TaskItemId == selectedList!.Id)
             .ToListAsync();
 
         foreach (var notif in notifs)
         {
-            notif.Title = editedTask.Title;
+            notif.Title = selectedList!.Title;
             notif.UpdatedBy = userId;
             notif.DateUpdated = DateTime.Now;
         }
@@ -310,10 +310,10 @@
         }
     }
 
-    private async Task DeleteTaskAsync(int taskId)
+    private async Task DeleteTaskAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        var task = await context.TaskItem.FirstAsync(t => t.Id == taskId && t.TaskList.UserId == userId);
+        var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
 
         context.Remove(task);
         await context.SaveChangesAsync();

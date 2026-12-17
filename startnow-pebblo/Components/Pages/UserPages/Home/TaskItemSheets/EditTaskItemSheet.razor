@@ -102,8 +102,8 @@
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public TaskItem Item { get; set; }
-    [Parameter] public EventCallback<TaskItem> OnRename { get; set; }
-    [Parameter] public EventCallback<int> OnDelete { get; set; }
+    [Parameter] public EventCallback<string> OnRename { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
     [Parameter] public EventCallback<PriorityType?> OnSetPriority { get; set; }
     [Parameter] public EventCallback<DateTime?> OnSetDeadline { get; set; }
     [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
@@ -155,7 +155,7 @@
         }
 
         savedTitle = editingTask.Title;
-        await OnRename.InvokeAsync(editingTask);
+        await OnRename.InvokeAsync(editingTask.Title);
     }
 
     private async Task DeleteAsync()
@@ -168,7 +168,7 @@
         deleting = true;
         optionsOpen = false;
         await sheet.Close();
-        await OnDelete.InvokeAsync(editingTask.Id);
+        await OnDelete.InvokeAsync();
         deleting = false;
     }
 

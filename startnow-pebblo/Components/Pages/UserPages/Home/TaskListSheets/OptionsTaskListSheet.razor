@@ -35,8 +35,8 @@
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public TaskList List { get; set; }
-    [Parameter] public EventCallback<TaskList> OnRename { get; set; }
-    [Parameter] public EventCallback<int> OnDelete { get; set; }
+    [Parameter] public EventCallback<string> OnRename { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
 
     private BottomSheet sheet;
     private SheetView currentView;
@@ -68,7 +68,7 @@
         }
 
         saving = true;
-        await OnRename.InvokeAsync(editingList);
+        await OnRename.InvokeAsync(editingList.Title);
         await sheet.Close();
         saving = false;
     }
@@ -82,7 +82,7 @@
 
         saving = true;
         await sheet.Close();
-        await OnDelete.InvokeAsync(List.Id);
+        await OnDelete.InvokeAsync();
         saving = false;
     }
 }
