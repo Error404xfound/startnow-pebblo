@@ -1,9 +1,7 @@
-﻿@using startnow_pebblo.Components.Pages.UserPages.Home.UserNotificationSheets
-
-<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
     @if (currentView != SheetView.Main)
     {
-        <button type="button" class="icon-btn sheet-back" aria-label="Back" @onclick="() => ShowView(SheetView.Main)">
+        <button type="button" class="icon-btn sheet-back" aria-label="Back" @onclick="() => currentView = SheetView.Main">
             <i class="ph-duotone ph-arrow-u-up-left" aria-hidden="true"></i>
         </button>
     }
@@ -24,27 +22,48 @@
                             <ValidationMessage For="() => editingTask.Title" />
                         </EditForm>
                     </div>
-                    <button type="button" class="icon-btn" aria-label="Task options" @onclick="() => ShowView(SheetView.Options)">
-                        <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
-                    </button>
+                    <div class="popover-anchor">
+                        <button type="button" class="icon-btn" aria-label="Task options" @onclick="() => optionsOpen = true">
+                            <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
+                        </button>
+
+                        <Popover @bind-Open="optionsOpen" Label="Task options"> 
+                            <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">
+                                <i class="ph-duotone ph-trash" aria-hidden="true"></i>
+                                <span>Delete task</span>
+                            </button>
+                        </Popover>
+                    </div>
                 </div>
                 <div class="task-meta-chips">
-                    <button type="button" class="chip chip-task-meta">
+                    <label class="chip chip-task-meta chip-task-wrapper @GetPriorityClass() @GetChipClass(editingTask.Priority)">
                         <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
-                        Priority
-                    </button>
-                    <button type="button" class="chip chip-task-meta" @onclick="OpenDeadlineSheetAsync">
+                        <span>@(editingTask.Priority?.ToString() ?? "Priority")</span>
+                        <select class="chip-select-input" @bind="editingTask.Priority" @bind:after="SetPriorityAsync">
+                            <option value="">None</option>
+                            @foreach (PriorityType priority in Enum.GetValues<PriorityType>())
+                            {
+                                <option value="@priority">@priority</option>
+                            } 
+                        </select>
+                    </label>
+                    <label class="chip chip-task-meta chip-task-wrapper @GetChipClass(editingTask.Deadline, isDeadline: true)">
                         <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
-                        Deadline
-                    </button>
-                    <button type="button" class="chip chip-task-meta">
+                        <span>@(editingTask.Deadline?.ToString("d MMM yyyy") ?? "Deadline")</span>
+                        <input type="date" class="chip-date-input" @bind-value="editingTask.Deadline" @bind-value:after="SetDeadlineAsync"/>
+                    </label>
+                    <label class="chip chip-task-meta chip-task-wrapper @GetChipClass(editingTask.EstimatedTime)">
                         <i class="ph-duotone ph-clock" aria-hidden="true"></i>
-                        Estimate time
-                    </button>
-                    <button type="button" class="chip chip-task-meta" @onclick="OpenReminderSheetAsync">
+                        <div class="time-signature">
+                            <input type="number" class="chip-number-input" min="1" max="600" placeholder="Estimated time" @bind-value="editingTask.EstimatedTime" @bind-value:after="SetEstimatedTimeAsync" />
+                            <span>(min)</span>
+                        </div>
+                    </label>
+                    <label class="chip chip-task-meta chip-task-wrapper @GetChipClass(reminderTime)">
                         <i class="ph-duotone ph-bell" aria-hidden="true"></i>
-                        Reminder
-                    </button>
+                        <span>@(reminderTime?.ToString("d MMM yyyy, h:mm tt") ?? "Reminder")</span>
+                        <input type="datetime-local" class="chip-date-input" @bind-value="reminderTime" @bind-value:after="SetReminderAsync">
+                    </label>
                 </div>
             </div>
         </div>
@@ -73,14 +92,11 @@
             </div>
         </section>
     }
-    else if (currentView == SheetView.Options)
+    else if (currentView == SheetView.Subtask)
     {
-        <OptionsTaskItemSheet Title="@editingTask.Title" OnDelete="DeleteAsync"></OptionsTaskItemSheet>
+        //TODO for subtask sheet
     }
-</BottomSheet>
-
-<DeadlineSheet @bind-Open="deadlineSheetOpen"></DeadlineSheet>
-<ReminderSheet @bind-Open="reminderSheetOpen"></ReminderSheet>
+    </BottomSheet>
 
 @code {
     [Parameter] public bool Open { get; set; }
@@ -88,22 +104,28 @@
     [Parameter] public TaskItem Item { get; set; }
     [Parameter] public EventCallback<TaskItem> OnRename { get; set; }
     [Parameter] public EventCallback<int> OnDelete { get; set; }
+    [Parameter] public EventCallback<PriorityType?> OnSetPriority { get; set; }
+    [Parameter] public EventCallback<DateTime?> OnSetDeadline { get; set; }
+    [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
+    [Parameter] public EventCallback<DateTime?> OnSetReminder { get; set; }
+    [Parameter] public DateTime? ReminderTime { get; set; } 
     private BottomSheet sheet;
 
+    private DateTime? reminderTime;
     private TaskItem editingTask = new();
     private EditContext editContext = new(new TaskItem());
     private string savedTitle = "";
     private bool wasOpen;
     private bool deleting;
     private SheetView currentView;
-    private bool deadlineSheetOpen;
-    private bool reminderSheetOpen;
+    private bool optionsOpen;
 
     protected override void OnParametersSet()
     {
         if (Open && !wasOpen)
         {
-            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title };
+            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title, Priority = Item.Priority, Deadline = Item.Deadline, EstimatedTime = Item.EstimatedTime};
+            reminderTime = ReminderTime;
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
             currentView = SheetView.Main;
@@ -136,23 +158,6 @@
         await OnRename.InvokeAsync(editingTask);
     }
 
-    private void ShowView(SheetView view)
-    {
-        currentView = view;
-    }
-
-    private async Task OpenDeadlineSheetAsync()
-    {
-        await sheet.Close();
-        deadlineSheetOpen = true;
-    }
-
-    private async Task OpenReminderSheetAsync()
-    {
-        await sheet.Close();
-        reminderSheetOpen = true;
-    }
-
     private async Task DeleteAsync()
     {
         if (deleting)
@@ -161,14 +166,71 @@
         }
 
         deleting = true;
+        optionsOpen = false;
         await sheet.Close();
         await OnDelete.InvokeAsync(editingTask.Id);
         deleting = false;
     }
 
+    private async Task SetPriorityAsync()
+    {
+        await OnSetPriority.InvokeAsync(editingTask.Priority);
+    }
+
+    private async Task SetDeadlineAsync()
+    {
+        await OnSetDeadline.InvokeAsync(editingTask.Deadline);
+    }
+
+    private async Task SetEstimatedTimeAsync()
+    {
+        if (editingTask.EstimatedTime != null && (editingTask.EstimatedTime < 1 || editingTask.EstimatedTime > 600))
+        {
+            editingTask.EstimatedTime = Item.EstimatedTime;
+            return;
+        }
+
+        await OnSetEstimatedTime.InvokeAsync(editingTask.EstimatedTime);
+    }
+
+    private async Task SetReminderAsync()
+    {
+        await OnSetReminder.InvokeAsync(reminderTime);    
+    }
+
+    private string GetPriorityClass()
+    {
+        switch (editingTask.Priority)
+        {
+            case PriorityType.Low:
+                return "priority-low";
+            case PriorityType.Moderate:
+                return "priority-mid";
+            case PriorityType.High:
+                return "priority-high";
+            default:
+                return "";
+        }
+    }
+
+    private string GetChipClass(object? value, bool isDeadline = false)
+    {
+        if (value is null)
+        {
+            return "chip-task-meta-inactive";    
+        }
+        
+        if (isDeadline && value is DateTime date && date < DateTime.Today) // value is DateTime date is needed as this methods is reused for data that may or may not be DateTime
+        {
+            return "overdue";
+        }
+
+        return "";    
+    }
+
     private enum SheetView
     {
         Main,
-        Options
+        Subtask
     }
 }

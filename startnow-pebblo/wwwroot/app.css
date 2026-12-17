@@ -33,7 +33,7 @@
     /* Shadows */
     --shadow-tertiary: 0 4px 4px rgba(87, 33, 10, 0.08); /* components: cards, inputs */
     --shadow-secondary: 0 4px 4px rgba(87, 33, 10, 0.16); /* buttons */
-    --shadow-primary: 0 4px 4px rgba(87, 33, 10, 0.24); /* floating: dialogs */
+    --shadow-primary: 0 8px 8px rgba(87, 33, 10, 0.32); /* floating: dialogs */
     /* Fonts */
     --font-heading: 'Baloo 2', 'Nunito', sans-serif;
     --font-body: 'Nunito', sans-serif;
@@ -61,6 +61,8 @@
     --z-tabbar: 100;
     --z-backdrop: 1000;
     --z-sheet: 1010;
+    --z-popover-close: 1011;
+    --z-popover: 1012;
 }
 
 /* Base */
@@ -137,6 +139,17 @@ h1:focus {
     .btn i {
         font-size: 1.5rem;
     }
+
+.btn-small {
+    --bs-btn-padding-x: 1.25rem;
+    --bs-btn-padding-y: 1rem;
+    --bs-btn-font-size: 1rem;
+}
+
+    .btn-small i {
+        font-size: 1.25rem;
+    }
+
 
 .btn-wide {
     --bs-btn-border-radius: var(--radius-lg);
@@ -381,19 +394,10 @@ textarea.form-control {
     color: var(--color-destructive);
 }
 
-/* Task helpers */
-.priority-high {
-    color: var(--color-high-priority);
+.popover-anchor {
+    position: relative;
+    display: inline-block;
 }
-
-.priority-mid {
-    color: var(--color-mid-priority);
-}
-
-.priority-low {
-    color: var(--color-low-priority);
-}
-
 
 .chip {
     display: inline-flex;
@@ -407,19 +411,34 @@ textarea.form-control {
     line-height: 1rem;
     font-weight: 700;
 }
+
+.chip-task-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
 .chip-task-meta {
     background-color: var(--color-component);
     border: 0;
     box-shadow: none;
     font-size: 1rem;
     line-height: 1.5rem;
-    color: var(--color-secondary-text);
-    font-weight: 400;
+    color: var(--color-primary-text);
 }
 
-.chip-task-meta i {
-    font-size: 1.5rem;
+    .chip-task-meta i {
+        font-size: 1.5rem;
+    }
+
+.chip-task-meta-inactive {
+    font-weight: 400;
+    color: var(--color-secondary-text);
 }
+
+.overdue {
+    color: var(--color-destructive);
+}
+
 
 .chip-coin {
     background: var(--color-accent);
@@ -427,10 +446,54 @@ textarea.form-control {
 
     .chip-coin i {
         font-size: 1rem;
+        color: var(--color-primary-text);
     }
 
 .chip-complete {
     background: var(--color-complete-accent);
+}
+
+.chip-select-input,
+.chip-date-input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+    .chip-date-input::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+
+
+.chip-number-input {
+    field-sizing: content;
+    border: none;
+    background: transparent;
+    font-weight: inherit;
+    color: var(--color-primary-text);
+}
+
+    .chip-number-input::-webkit-outer-spin-button,
+    .chip-number-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+
+    }
+
+    .chip-number-input:focus {
+        outline: none;
+    }
+
+.chip-number-input::placeholder {
+    color: var(--color-secondary-text);
 }
 
 .progress-track {
@@ -453,3 +516,16 @@ textarea.form-control {
     .task-done .task-title {
         text-decoration: line-through;
     }
+
+/* Task helpers */
+.priority-high {
+    color: var(--color-high-priority);
+}
+
+.priority-mid {
+    color: var(--color-mid-priority);
+}
+
+.priority-low {
+    color: var(--color-low-priority);
+}

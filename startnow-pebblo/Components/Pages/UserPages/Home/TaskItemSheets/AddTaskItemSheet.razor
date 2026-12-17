@@ -2,7 +2,7 @@
     <EditForm Model="newTask" OnValidSubmit="SaveAsync">
         <DataAnnotationsValidator />
         <div class="sheet-field">
-            <InputText class="sheet-input" @bind-Value="newTask.Title" placeholder="e.g. Order food" maxlength="100" enterkeyhint="done" />
+            <InputText class="sheet-input" @bind-Value="newTask.Title" autofocus placeholder="e.g. Order food" maxlength="100" enterkeyhint="done" />
             <ValidationMessage For="() => newTask.Title" />
         </div>
     </EditForm>

@@ -1,0 +1,21 @@
+﻿@if (Open)
+{
+    <div class="popover-close-area" @onclick="Close"></div>
+    <div class="popover-content" role="dialog" aria-label="@Label">
+        @ChildContent
+    </div>
+}
+
+
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private async Task Close()
+    {
+        await OpenChanged.InvokeAsync(false);    
+    }
+}

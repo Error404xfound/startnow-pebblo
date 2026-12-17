@@ -1,0 +1,21 @@
+/* CSS for Popover component */
+/* Invisible layer that only catches outside taps, no dimming */
+.popover-close-area {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    z-index: var(--z-popover-close);
+}
+
+.popover-content {
+    position: absolute;
+    width: max-content;
+    max-width: calc(100vw - 2rem);  
+    top: 0;
+    right: 0;
+    z-index: var(--z-popover);
+    padding: var(--space-16);
+    background-color: var(--color-component);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-primary);
+}

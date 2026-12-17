@@ -16,7 +16,7 @@
                     }
                     @if (Item.Deadline != null)
                     {
-                        <p class="task-label">
+                        <p class="task-label @GetOverdueClass()">
                             <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
                             @FormatDeadline(Item.Deadline.Value)
                         </p>
@@ -57,21 +57,25 @@
     private int completedSubtaskCount { get; set; }
     private int totalSubtaskCount { get; set; }
 
-    
+
     private string GetPriorityClass()
     {
-        if (Item.Priority == PriorityType.High)
+        switch (Item.Priority)
         {
-            return "priority-high";
+            case PriorityType.Low:
+                return "priority-low";
+            case PriorityType.Moderate:
+                return "priority-mid";
+            case PriorityType.High:
+                return "priority-high";
+            default:
+                return "";
         }
-        else if (Item.Priority == PriorityType.Moderate)
-        {
-            return "priority-mid";
-        }
-        else
-        {
-            return "priority-low";
-        }
+    }
+
+    private string GetOverdueClass()
+    {
+        return (Item.Deadline < DateTime.Today) ? "overdue" : "";     
     }
 
     private string FormatDeadline(DateTime deadline)
@@ -88,7 +92,7 @@
         }
         else
         {
-            return "Due " + deadline.ToString("d MMM");
+            return "Due " + deadline.ToString("d MMM yyyy");
         }
     }
 
@@ -97,13 +101,17 @@
         int hours = minutes / 60;
         int mins = minutes % 60;
 
-        if (hours > 0)
+        string minsText = mins + ((mins > 1) ? "mins" : "min");
+
+        if (hours == 0) 
         {
-            return hours + "hr " + mins + "mins";
+            return minsText;
         }
-        else
-        {
-            return mins + "mins";
+        
+        if (mins == 0) {
+            return hours + "hr ";
         }
+
+        return hours + "hr " + minsText;
     }
 }

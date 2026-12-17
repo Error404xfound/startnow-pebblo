@@ -77,3 +77,10 @@
     gap: var(--space-12);
     margin-top: var(--space-16);
 }
+
+.time-signature {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.125rem;
+}

@@ -1,12 +1,15 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="List options">
-    <EditForm Model="editingList" OnValidSubmit="RenameAsync">
-        <DataAnnotationsValidator />
-        <div class="sheet-field">
-            <InputText class="sheet-input" @bind-Value="editingList.Title" aria-label="List title" maxlength="50" enterkeyhint="done" />
-            <ValidationMessage For="() => editingList.Title" />
-        </div>
+    @if (currentView != SheetView.main)
+    {
+        <button type="button" class="icon-btn sheet-back" aria-label="Back" @onclick="() => currentView = SheetView.main">
+            <i class="ph-duotone ph-arrow-u-up-left" aria-hidden="true"></i>
+        </button>
+    }
+
+    @if (currentView == SheetView.main)
+    {
         <div class="list-btns">
-            <button type="submit" class="btn btn-wide btn-secondary">
+            <button type="submit" class="btn btn-wide btn-secondary" @onclick="() => currentView = SheetView.rename">
                 <i class="ph-duotone ph-pencil-line" aria-hidden="true"></i>
                 <span>Rename list</span>
             </button>
@@ -15,10 +18,20 @@
                 <span>Delete list</span>
             </button>
         </div>
-    </EditForm>
+    }
+    else if (currentView == SheetView.rename)
+    {
+        <EditForm Model="editingList" OnValidSubmit="RenameAsync">
+            <DataAnnotationsValidator />
+            <div class="sheet-field">
+                <InputText class="sheet-input" @bind-Value="editingList.Title" autofocus aria-label="List title" maxlength="50" enterkeyhint="done" />
+                <ValidationMessage For="() => editingList.Title" />
+            </div>
+        </EditForm>
+    }       
 </BottomSheet>
 
-@code {
+    @code {
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public TaskList List { get; set; }
@@ -26,15 +39,23 @@
     [Parameter] public EventCallback<int> OnDelete { get; set; }
 
     private BottomSheet sheet;
+    private SheetView currentView;
     private TaskList editingList = new();
     private bool wasOpen;
     private bool saving;
+
+    private enum SheetView
+    {
+        main,
+        rename
+    }
 
     protected override void OnParametersSet()
     {
         if (Open && !wasOpen)
         {
             editingList = new TaskList { Id = List.Id, Title = List.Title };
+            currentView = SheetView.main;
         }
         wasOpen = Open;
     }
