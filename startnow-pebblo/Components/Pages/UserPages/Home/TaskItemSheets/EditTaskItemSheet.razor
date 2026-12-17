@@ -36,10 +36,17 @@
                     </div>
                 </div>
                 <div class="task-meta-chips">
-                    <button type="button" class="chip chip-task-meta">
+                    <label class="chip chip-task-meta chip-task-wrapper @GetPriorityClass()">
                         <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
-                        Priority
-                    </button>
+                        <span>@(editingTask.Priority?.ToString() ?? "Priority")</span>
+                        <select class="chip-select-input" @bind="editingTask.Priority" @bind:after="SetPriorityAsync">
+                            <option value="">None</option>
+                            @foreach (PriorityType priority in Enum.GetValues<PriorityType>())
+                            {
+                                <option value="@priority">@priority</option>
+                            } 
+                        </select>
+                    </label>
                     <label class="chip chip-task-meta chip-task-wrapper">
                         <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
                         <span>@(editingTask.Deadline?.ToString("d MMM yyyy") ?? "Deadline")</span>
@@ -48,7 +55,7 @@
                     <label class="chip chip-task-meta chip-task-wrapper">
                         <i class="ph-duotone ph-clock" aria-hidden="true"></i>
                         <div class="time-signature">
-                            <input type="number" class="chip-number-input" min="1" max="6000" placeholder="Estimated time" @bind-value="editingTask.EstimatedTime" @bind-value:after="SetEstimatedTimeAsync" />
+                            <input type="number" class="chip-number-input" min="1" max="600" placeholder="Estimated time" @bind-value="editingTask.EstimatedTime" @bind-value:after="SetEstimatedTimeAsync" />
                             <span>(mins)</span>
                         </div>
                     </label>
@@ -97,6 +104,7 @@
     [Parameter] public TaskItem Item { get; set; }
     [Parameter] public EventCallback<TaskItem> OnRename { get; set; }
     [Parameter] public EventCallback<int> OnDelete { get; set; }
+    [Parameter] public EventCallback<PriorityType?> OnSetPriority { get; set; }
     [Parameter] public EventCallback<DateTime?> OnSetDeadline { get; set; }
     [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
     [Parameter] public EventCallback<DateTime?> OnSetReminder { get; set; }
@@ -116,7 +124,7 @@
     {
         if (Open && !wasOpen)
         {
-            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title, Deadline = Item.Deadline, EstimatedTime = Item.EstimatedTime};
+            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title, Priority = Item.Priority, Deadline = Item.Deadline, EstimatedTime = Item.EstimatedTime};
             reminderTime = ReminderTime;
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
@@ -164,6 +172,11 @@
         deleting = false;
     }
 
+    private async Task SetPriorityAsync()
+    {
+        await OnSetPriority.InvokeAsync(editingTask.Priority);
+    }
+
     private async Task SetDeadlineAsync()
     {
         await OnSetDeadline.InvokeAsync(editingTask.Deadline);
@@ -185,9 +198,19 @@
         await OnSetReminder.InvokeAsync(reminderTime);    
     }
 
-    private async Task SetPriorityOpen()
+    private string GetPriorityClass()
     {
-        optionsOpen = false;
+        switch (editingTask.Priority)
+        {
+            case PriorityType.Low:
+                return "priority-low";
+            case PriorityType.Moderate:
+                return "priority-mid";
+            case PriorityType.High:
+                return "priority-high";
+            default:
+                return "";
+        }
     }
 
     private enum SheetView
