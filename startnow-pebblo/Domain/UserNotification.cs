@@ -14,6 +14,7 @@ namespace startnow_pebblo.Domain
         public DateTime NotifyTime { get; set; }
 
         public bool IsRead { get; set; }
+        public bool IsClear { get; set; }
 
         public int TaskItemId { get; set; }
         public TaskItem TaskItem { get; set; }  
