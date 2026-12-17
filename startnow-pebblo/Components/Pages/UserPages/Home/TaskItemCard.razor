@@ -16,7 +16,7 @@
                     }
                     @if (Item.Deadline != null)
                     {
-                        <p class="task-label">
+                        <p class="task-label @GetOverdueClass()">
                             <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
                             @FormatDeadline(Item.Deadline.Value)
                         </p>
@@ -57,21 +57,18 @@
     private int completedSubtaskCount { get; set; }
     private int totalSubtaskCount { get; set; }
 
-    
+
     private string GetPriorityClass()
     {
         if (Item.Priority == PriorityType.High)
         {
-            return "priority-high";
+                return "priority-high";
         }
-        else if (Item.Priority == PriorityType.Moderate)
-        {
-            return "priority-mid";
-        }
-        else
-        {
-            return "priority-low";
-        }
+    }
+
+    private string GetOverdueClass()
+    {
+        return (Item.Deadline < DateTime.Today) ? "overdue" : "";     
     }
 
     private string FormatDeadline(DateTime deadline)
