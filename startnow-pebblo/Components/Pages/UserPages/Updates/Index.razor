@@ -11,7 +11,7 @@
     <section class="unread-notifs-section">
         <SectionHeader Title="Unread">
             <Actions>
-                <button type="button" class="icon-btn" aria-label="Unread notifications option">
+                <button type="button" class="icon-btn" aria-label="Unread notifications option" @onclick="() => optionsUnreadSheetOpen = true">
                     <i class="ph-duotone ph-dots-three-outline-vertical"></i>
                 </button>
             </Actions>
@@ -22,6 +22,7 @@
                 <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
             }
         </div>
+        <OptionsUnreadSheet @bind-Open="optionsUnreadSheetOpen" OnMarkAllRead="MarkAllReadAsync" OnDeleteAll="() => DeleteAllAsync(isRead: false)"></OptionsUnreadSheet>
     </section>
 
     <section class="read-notifs-section">
@@ -82,6 +83,24 @@
         existing.IsRead = !existing.IsRead;
         existing.UpdatedBy = userId;
         existing.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadNotifsAsync();
+    }
+
+    private async Task MarkAllReadAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        var notifsToRead = await context.UserNotification
+            .Where(n => n.TaskItem.TaskList.UserId == userId && n.NotifyTime <= DateTime.Now && n.IsRead == false)
+            .ToListAsync();
+
+        foreach (var notif in notifsToRead)
+        {
+            notif.IsRead = true;
+            notif.DateUpdated = DateTime.Now;
+            notif.UpdatedBy = userId;
+        }
 
         await context.SaveChangesAsync();
         await LoadNotifsAsync();
