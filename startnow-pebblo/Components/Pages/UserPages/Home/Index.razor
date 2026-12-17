@@ -58,6 +58,7 @@
                                Item="selectedTask"
                                ReminderTime="selectedTaskReminder"
                                OnRename="RenameTaskAsync"
+                               OnSetPriority="SetPriorityAsync"
                                OnSetDeadline="SetTaskDeadlineAsync"
                                OnSetEstimatedTime="SetEstimatedTimeAsync"
                                OnSetReminder="SetTaskReminderAsync"
@@ -219,6 +220,19 @@
             notif.UpdatedBy = userId;
             notif.DateUpdated = DateTime.Now;
         }
+
+        await context.SaveChangesAsync();
+        await LoadTaskAsync();
+    }
+
+    private async Task SetPriorityAsync(PriorityType? priority)
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
+        task.Priority = priority;
+        task.UpdatedBy = userId;
+        task.DateUpdated = DateTime.Now;
 
         await context.SaveChangesAsync();
         await LoadTaskAsync();
