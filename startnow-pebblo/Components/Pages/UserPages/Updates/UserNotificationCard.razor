@@ -4,7 +4,7 @@
     </button>
     <div class="notif-text">
         <p class="notif-title">@Item.Title</p>
-        <p class="notif-label">
+        <p class="notif-label @GetOverdueClass()">
             <i class="ph-duotone @GetNotifIcon()" aria-hidden="true"></i>
             @GetNotifText()
         </p>
@@ -33,5 +33,10 @@
         }
 
         return Item.NotifyTime.ToString("d MMM yyyy, h:mm tt");
+    }
+
+    private string GetOverdueClass()
+    {
+        return (Item.Type == NotifType.Deadline && Item.NotifyTime < DateTime.Today) ? "overdue" : "";
     }
 }
