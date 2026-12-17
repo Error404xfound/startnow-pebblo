@@ -27,9 +27,8 @@
     @if (selectedList != null)
     {
         <section class="list-section">
-            <div class="list-header">
-                <h2 class="list-heading">@selectedList.Title</h2>
-                <div class="list-actions">
+            <SectionHeader Title="@selectedList.Title">
+                <Actions>
                     <button type="button" class="icon-btn" aria-label="Filter list" @onclick="() => filterTaskListSheetOpen = true">
                         <i class="ph-duotone ph-funnel"></i>
                     </button>
@@ -39,8 +38,8 @@
                     <button type="button" class="icon-btn" aria-label="List options" @onclick="() => optionsTaskListSheetOpen = true">
                         <i class="ph-duotone ph-dots-three-outline-vertical"></i>
                     </button>
-                </div>
-            </div>
+                </Actions>
+            </SectionHeader>
 
             <div class="tasks">
                 @foreach (var task in tasks)
