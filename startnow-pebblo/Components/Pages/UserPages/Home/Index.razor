@@ -210,12 +210,12 @@
         task.DateUpdated = DateTime.Now;
 
         var notifs = await context.UserNotification
-            .Where(n => n.TaskItemId == selectedList!.Id)
+            .Where(n => n.TaskItemId == task!.Id)
             .ToListAsync();
 
         foreach (var notif in notifs)
         {
-            notif.Title = selectedList!.Title;
+            notif.Title = task!.Title;
             notif.UpdatedBy = userId;
             notif.DateUpdated = DateTime.Now;
         }
