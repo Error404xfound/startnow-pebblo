@@ -101,13 +101,17 @@
         int hours = minutes / 60;
         int mins = minutes % 60;
 
-        if (hours > 0)
+        string minsText = mins + ((mins > 1) ? "mins" : "min");
+
+        if (hours == 0) 
         {
-            return hours + "hr " + mins + "mins";
+            return minsText;
         }
-        else
-        {
-            return (minutes > 1) ? mins + "mins" : mins + "min";
+        
+        if (mins == 0) {
+            return hours + "hr ";
         }
+
+        return hours + "hr " + minsText;
     }
 }
