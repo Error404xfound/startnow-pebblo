@@ -1,5 +1,37 @@
-﻿<h3>UserNotificationCard</h3>
+﻿<div class="card card-notif">
+    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Mark notification as read" @onclick="ToggleReadAsync">
+        <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+    </button>
+    <div class="notif-text">
+        <p class="notif-title">@Item.Title</p>
+        <p class="notif-label">
+            <i class="ph-duotone @GetNotifIcon()" aria-hidden="true"></i>
+            @GetNotifText()
+        </p>
+    </div>
+</div>
 
 @code {
     [Parameter, EditorRequired] public UserNotification Item { get; set; }
+    [Parameter] public EventCallback OnToggleRead { get; set; }
+
+    private async Task ToggleReadAsync()
+    {
+        await OnToggleRead.InvokeAsync();    
+    }
+
+    private string GetNotifIcon()
+    {
+        return Item.Type == NotifType.Deadline ? "ph-calendar-dots" : "ph-bell";
+    }
+
+    private string GetNotifText()
+    {
+        if (Item.Type == NotifType.Deadline)
+        {
+            return Item.NotifyTime.ToString("d MMM yyyy");
+        }
+
+        return Item.NotifyTime.ToString("d MMM yyyy, h:mm tt");
+    }
 }
