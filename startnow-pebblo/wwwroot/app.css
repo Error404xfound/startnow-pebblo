@@ -436,13 +436,22 @@ textarea.form-control {
     box-shadow: none;
     font-size: 1rem;
     line-height: 1.5rem;
-    color: var(--color-secondary-text);
-    font-weight: 400;
+    color: var(--color-primary-text);
 }
 
     .chip-task-meta i {
         font-size: 1.5rem;
     }
+
+.chip-task-meta-inactive {
+    font-weight: 400;
+    color: var(--color-secondary-text);
+}
+
+.overdue {
+    color: var(--color-destructive);
+}
+
 
 .chip-coin {
     background: var(--color-accent);
