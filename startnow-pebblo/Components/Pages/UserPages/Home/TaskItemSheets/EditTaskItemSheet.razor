@@ -36,7 +36,7 @@
                     </div>
                 </div>
                 <div class="task-meta-chips">
-                    <label class="chip chip-task-meta chip-task-wrapper @GetPriorityClass()">
+                    <label class="chip chip-task-meta chip-task-wrapper @GetPriorityClass() @GetChipClass(editingTask.Priority)">
                         <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
                         <span>@(editingTask.Priority?.ToString() ?? "Priority")</span>
                         <select class="chip-select-input" @bind="editingTask.Priority" @bind:after="SetPriorityAsync">
@@ -47,19 +47,19 @@
                             } 
                         </select>
                     </label>
-                    <label class="chip chip-task-meta chip-task-wrapper">
+                    <label class="chip chip-task-meta chip-task-wrapper @GetChipClass(editingTask.Deadline, isDeadline: true)">
                         <i class="ph-duotone ph-calendar-dots" aria-hidden="true"></i>
                         <span>@(editingTask.Deadline?.ToString("d MMM yyyy") ?? "Deadline")</span>
                         <input type="date" class="chip-date-input" @bind-value="editingTask.Deadline" @bind-value:after="SetDeadlineAsync"/>
                     </label>
-                    <label class="chip chip-task-meta chip-task-wrapper">
+                    <label class="chip chip-task-meta chip-task-wrapper @GetChipClass(editingTask.EstimatedTime)">
                         <i class="ph-duotone ph-clock" aria-hidden="true"></i>
                         <div class="time-signature">
                             <input type="number" class="chip-number-input" min="1" max="600" placeholder="Estimated time" @bind-value="editingTask.EstimatedTime" @bind-value:after="SetEstimatedTimeAsync" />
                             <span>(mins)</span>
                         </div>
                     </label>
-                    <label class="chip chip-task-meta chip-task-wrapper">
+                    <label class="chip chip-task-meta chip-task-wrapper @GetChipClass(reminderTime)">
                         <i class="ph-duotone ph-bell" aria-hidden="true"></i>
                         <span>@(reminderTime?.ToString("d MMM yyyy, h:mm tt") ?? "Reminder")</span>
                         <input type="datetime-local" class="chip-date-input" @bind-value="reminderTime" @bind-value:after="SetReminderAsync">
@@ -211,6 +211,21 @@
             default:
                 return "";
         }
+    }
+
+    private string GetChipClass(object? value, bool isDeadline = false)
+    {
+        if (value is null)
+        {
+            return "chip-task-meta-inactive";    
+        }
+        
+        if (isDeadline && value is DateTime date && date < DateTime.Today) // value is DateTime date is needed as this methods is reused for data that may or may not be DateTime
+        {
+            return "overdue";
+        }
+
+        return "";    
     }
 
     private enum SheetView
