@@ -22,7 +22,7 @@
                 <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
             }
         </div>
-        <OptionsUnreadSheet @bind-Open="optionsUnreadSheetOpen" OnMarkAllRead="MarkAllReadAsync" OnDeleteAll="() => DeleteAllAsync(isRead: false)"></OptionsUnreadSheet>
+        <OptionsAllUnreadSheet @bind-Open="optionsUnreadSheetOpen" OnMarkAllRead="MarkAllReadAsync" OnDeleteAll="() => DeleteAllAsync(isRead: false)"></OptionsAllUnreadSheet>
     </section>
 
     <section class="read-notifs-section">
@@ -39,7 +39,7 @@
                 <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
             }
         </div>
-        <OptionsReadSheet @bind-Open="optionsReadSheetOpen" OnDeleteAll="() => DeleteAllAsync(isRead: true)"></OptionsReadSheet>
+        <OptionsAllReadSheet @bind-Open="optionsReadSheetOpen" OnDeleteAll="() => DeleteAllAsync(isRead: true)"></OptionsAllReadSheet>
     </section>
 }
 
