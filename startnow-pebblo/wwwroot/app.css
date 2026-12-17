@@ -247,6 +247,10 @@ h1:focus {
     color: var(--color-secondary-text);
 }
 
+.icon-btn-checked {
+    color: var(--color-complete);
+}
+
 .icon-btn-large i {
     font-size: 2rem;
 }
@@ -374,6 +378,10 @@ textarea.form-control {
     box-shadow: var(--shadow-tertiary);
 }
 
+.card-done {
+    opacity: 0.64;
+}
+
 .card-notif,
 .card-task {
     display: flex;
@@ -395,6 +403,11 @@ textarea.form-control {
     color: var(--color-primary-text);
     font-size: 1.25rem;
     line-height: 1.5rem;
+}
+
+.card-done .task-title,
+.card-done .notif-title {
+    text-decoration: line-through;
 }
 
 .notif-label,
@@ -541,13 +554,6 @@ textarea.form-control {
     border-radius: var(--radius-pill);
 }
 
-.task-done {
-    opacity: 0.76;
-}
-
-    .task-done .task-title {
-        text-decoration: line-through;
-    }
 
 /* Task helpers */
 .priority-high {

@@ -1,6 +1,6 @@
-﻿<div class="card card-notif">
-    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Mark notification as read" @onclick="ToggleReadAsync">
-        <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+﻿<div class="card card-notif @(Item.IsRead ? "card-done" : "")">
+    <button type="button" class="icon-btn @(Item.IsRead ? "icon-btn-checked" : "icon-btn-unchecked")" aria-label="Mark notification as @(Item.IsRead ? "unread" : "read")" @onclick="ToggleReadAsync">
+        <i class="@(Item.IsRead ? "ph-fill ph-check-circle" : "ph-duotone ph-circle")" aria-hidden="true"></i>
     </button>
     <div class="notif-text">
         <p class="notif-title">@Item.Title</p>
