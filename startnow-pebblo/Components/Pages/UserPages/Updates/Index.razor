@@ -1,6 +1,7 @@
 ﻿@page "/updates"
 @rendermode InteractiveServer
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
+@using startnow_pebblo.Components.Pages.UserPages.Updates.UserNotificationSheets
 
 <PageTitle>Updates</PageTitle>
 <PageHeader Title="Updates" />
@@ -26,7 +27,7 @@
     <section class="read-notifs-section">
         <SectionHeader Title="Read">
             <Actions>
-                <button type="button" class="icon-btn" aria-label="Unread notifications option">
+                <button type="button" class="icon-btn" aria-label="Read notifications option" @onclick="() => optionsReadSheetOpen = true">
                     <i class="ph-duotone ph-dots-three-outline-vertical"></i>
                 </button>
             </Actions>
@@ -37,6 +38,7 @@
                 <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
             }
         </div>
+        <OptionsReadSheet @bind-Open="optionsReadSheetOpen" OnDeleteAll="() => DeleteAllAsync(isRead: true)"></OptionsReadSheet>
     </section>
 }
 
@@ -45,6 +47,8 @@
     private List<UserNotification> notifs = new();
 
     private bool isDataLoaded;
+    private bool optionsReadSheetOpen;
+    private bool optionsUnreadSheetOpen;
 
     protected override async Task OnInitializedAsync()
     {
@@ -79,6 +83,19 @@
         existing.UpdatedBy = userId;
         existing.DateUpdated = DateTime.Now;
 
+        await context.SaveChangesAsync();
+        await LoadNotifsAsync();
+    }
+
+    private async Task DeleteAllAsync(bool isRead)
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        var notifsToDelete = await context.UserNotification
+            .Where(n => n.TaskItem.TaskList.UserId == userId && n.IsRead == isRead && n.NotifyTime <= DateTime.Now)
+            .ToListAsync();
+
+        context.UserNotification.RemoveRange(notifsToDelete);
         await context.SaveChangesAsync();
         await LoadNotifsAsync();
     }

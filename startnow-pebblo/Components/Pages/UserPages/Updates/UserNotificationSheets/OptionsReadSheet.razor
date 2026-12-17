@@ -1,10 +1,21 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Read notifications option">
-
+    <div class="list-btns">
+        <button type="button" class="btn btn-wide btn-danger" @onclick="DeleteAllAsync">
+            <i class="ph-duotone ph-trash" aria-hidden="true"></i>
+            <span>Delete all read notifications</span>
+        </button>
+    </div>
 </BottomSheet>
 
 @code {
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public EventCallback OnDeleteAll { get; set; }
 
     private BottomSheet sheet;
+
+    private async Task DeleteAllAsync()
+    {
+        await OnDeleteAll.InvokeAsync();
+    }
 }
