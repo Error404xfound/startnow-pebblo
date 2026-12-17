@@ -1,0 +1,73 @@
+﻿@page "/updates"
+@rendermode InteractiveServer
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+
+<PageTitle>Updates</PageTitle>
+<PageHeader Title="Updates" />
+
+@if (isDataLoaded)
+{
+    <section class="unread-notifs-section">
+        <SectionHeader Title="Unread">
+            <Actions>
+                <button type="button" class="icon-btn" aria-label="Unread notifications option">
+                    <i class="ph-duotone ph-dots-three-outline-vertical"></i>
+                </button>
+            </Actions>
+        </SectionHeader>
+        <div class="notifs">
+            @foreach (var notif in notifs.Where(n => n.IsRead == false))
+            {
+                <UserNotificationCard Item="notif"></UserNotificationCard>
+            }
+        </div>
+    </section>
+
+    <section class="read-notifs-section">
+        <SectionHeader Title="Read">
+            <Actions>
+                <button type="button" class="icon-btn" aria-label="Unread notifications option">
+                    <i class="ph-duotone ph-dots-three-outline-vertical"></i>
+                </button>
+            </Actions>
+        </SectionHeader>
+        <div class="notifs">
+            @foreach (var notif in notifs.Where(n => n.IsRead == true))
+            {
+                <UserNotificationCard Item="notif"></UserNotificationCard>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private string? userId;
+    private List<UserNotification> notifs = new();
+
+    private bool isDataLoaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync(); // ask and identity identifies who is logged in currently and their details
+        var user = authState.User; //gets user (authState does not have the method for FindFirst so this is needed first)
+        var userIdClaim = user.FindFirst("userId"); // finds first match
+        if ( userIdClaim != null)
+        {
+            userId = userIdClaim.Value; // attributes it to userId is the claim is not null
+        }
+
+        await LoadNotifsAsync();
+        isDataLoaded = true;
+    }
+
+    private async Task LoadNotifsAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        notifs = await context.UserNotification
+            .AsNoTracking() // read only
+            .Where(n => n.TaskItem.TaskList.UserId == userId && n.IsClear == false)
+            .OrderBy(n => n.NotifyTime)
+            .ToListAsync(); // return list
+    }
+}
