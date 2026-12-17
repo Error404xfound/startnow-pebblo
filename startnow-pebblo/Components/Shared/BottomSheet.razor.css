@@ -38,7 +38,7 @@
 }
 
 .sheet.closing {
-    animation: sheet-slide-down 0.3s ease-in-out forwards;
+    animation: sheet-slide-down 0.15s ease-in forwards;
 }
 
 .sheet-backdrop.closing {
