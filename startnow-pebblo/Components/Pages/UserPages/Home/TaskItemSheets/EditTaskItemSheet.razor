@@ -105,16 +105,12 @@
 
     private DateTime? reminderTime;
     private TaskItem editingTask = new();
-    private UserNotification setNotification = new();   
     private EditContext editContext = new(new TaskItem());
     private string savedTitle = "";
     private bool wasOpen;
     private bool deleting;
     private SheetView currentView;
     private bool optionsOpen;
-    private bool deadlineSheetOpen;
-    private bool reminderSheetOpen;
-
 
     protected override void OnParametersSet()
     {
