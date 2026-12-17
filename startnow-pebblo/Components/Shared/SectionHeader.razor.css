@@ -1,0 +1,27 @@
+/* CSS for SectionHeader component */
+.section-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+}
+
+.section-heading {
+    font-size: 1.75rem;
+    line-height: 2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.section-actions {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-16);
+    flex-shrink: 0;
+}
+
+    .section-actions ::deep .icon-btn i {
+        font-size: 1.75rem;
+    }
