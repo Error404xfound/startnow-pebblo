@@ -44,6 +44,8 @@ export function openSheet(sheet, handle, dotNetRef) {
         dragging = false;
 
         if (distanceTravelled > 100) {
+            sheet.classList.add("closing");  // starts the slide down on the phone immediately instead of waiting for C#
+            sheet.previousElementSibling.classList.add("closing");// fades the backdrop at the same time
             dotNetRef.invokeMethodAsync("Close");
         }
         else {

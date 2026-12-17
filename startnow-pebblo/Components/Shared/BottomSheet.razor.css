@@ -42,7 +42,7 @@
 }
 
 .sheet-backdrop.closing {
-    animation: backdrop-fade-out 0.3s ease forwards;
+    animation: backdrop-fade-out 0.15s ease forwards;
 }
 
 @keyframes sheet-slide-down {
