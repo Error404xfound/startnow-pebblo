@@ -17,5 +17,6 @@
     private async Task DeleteAllAsync()
     {
         await OnDeleteAll.InvokeAsync();
+        await sheet.Close();
     }
 }
