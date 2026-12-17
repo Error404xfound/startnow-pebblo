@@ -255,6 +255,12 @@ h1:focus {
     font-size: 2rem;
 }
 
+.list-btns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+}
+
 .list-tabs {
     position: relative;
     display: flex;
