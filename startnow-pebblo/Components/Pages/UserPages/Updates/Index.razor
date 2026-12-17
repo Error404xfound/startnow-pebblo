@@ -18,7 +18,7 @@
         <div class="notifs">
             @foreach (var notif in notifs.Where(n => n.IsRead == false))
             {
-                <UserNotificationCard Item="notif"></UserNotificationCard>
+                <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
             }
         </div>
     </section>
@@ -34,7 +34,7 @@
         <div class="notifs">
             @foreach (var notif in notifs.Where(n => n.IsRead == true))
             {
-                <UserNotificationCard Item="notif"></UserNotificationCard>
+                <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
             }
         </div>
     </section>
@@ -69,5 +69,17 @@
             .Where(n => n.TaskItem.TaskList.UserId == userId && n.IsClear == false && n.NotifyTime <= DateTime.Now)
             .OrderBy(n => n.NotifyTime)
             .ToListAsync(); // return list
+    }
+
+    private async Task ToggleReadAsync(UserNotification notif)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var existing = await context.UserNotification.FirstAsync(n => n.TaskItem.TaskList.UserId == userId && n.Id == notif.Id);
+        existing.IsRead = !existing.IsRead;
+        existing.UpdatedBy = userId;
+        existing.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadNotifsAsync();
     }
 }
