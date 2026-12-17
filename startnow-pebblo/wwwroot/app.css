@@ -457,7 +457,7 @@ textarea.form-control {
     background: var(--color-complete-accent);
 }
 
-
+.chip-select-input,
 .chip-date-input {
     position: absolute;
     inset: 0;
