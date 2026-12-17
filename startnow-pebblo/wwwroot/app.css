@@ -394,19 +394,6 @@ textarea.form-control {
     color: var(--color-destructive);
 }
 
-/* Task helpers */
-.priority-high {
-    color: var(--color-high-priority);
-}
-
-.priority-mid {
-    color: var(--color-mid-priority);
-}
-
-.priority-low {
-    color: var(--color-low-priority);
-}
-
 .popover-anchor {
     position: relative;
     display: inline-block;
@@ -491,6 +478,7 @@ textarea.form-control {
     field-sizing: content;
     border: none;
     background: transparent;
+    font-weight: inherit;
     color: var(--color-primary-text);
 }
 
@@ -528,3 +516,16 @@ textarea.form-control {
     .task-done .task-title {
         text-decoration: line-through;
     }
+
+/* Task helpers */
+.priority-high {
+    color: var(--color-high-priority);
+}
+
+.priority-mid {
+    color: var(--color-mid-priority);
+}
+
+.priority-low {
+    color: var(--color-low-priority);
+}
