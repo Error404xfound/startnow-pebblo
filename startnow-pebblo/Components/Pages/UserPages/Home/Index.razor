@@ -18,7 +18,7 @@
                 @list.Title
             </button>
         }
-        <button type="button" class="list-new" @onclick="OpenAddTaskListSheet">
+        <button type="button" class="list-new" @onclick="() => addTaskListSheetOpen = true">
             <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
             New list
         </button>
@@ -30,13 +30,13 @@
             <div class="list-header">
                 <h2 class="list-heading">@selectedList.Title</h2>
                 <div class="list-actions">
-                    <button type="button" class="icon-btn" aria-label="Filter list" @onclick="OpenFilterTaskListSheet">
+                    <button type="button" class="icon-btn" aria-label="Filter list" @onclick="() => filterTaskListSheetOpen = true">
                         <i class="ph-duotone ph-funnel"></i>
                     </button>
-                    <button type="button" class="icon-btn" aria-label="Sort list" @onclick="OpenSortTaskListSheet">
+                    <button type="button" class="icon-btn" aria-label="Sort list" @onclick="() => sortTaskListSheetOpen = true">
                         <i class="ph-duotone ph-arrows-down-up"></i>
                     </button>
-                    <button type="button" class="icon-btn" aria-label="List options" @onclick="OpenOptionsTaskListSheet">
+                    <button type="button" class="icon-btn" aria-label="List options" @onclick="() => optionsTaskListSheetOpen = true">
                         <i class="ph-duotone ph-dots-three-outline-vertical"></i>
                     </button>
                 </div>
@@ -49,7 +49,7 @@
                 }
             </div>
 
-            <button type="button" class="add-task-btn" aria-label="Add task" @onclick="OpenAddTaskItemSheet">
+            <button type="button" class="add-task-btn" aria-label="Add task" @onclick="() => addTaskItemSheetOpen = true">
                 <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
             </button>
 
@@ -322,11 +322,6 @@
         await LoadTaskAsync();
     }
 
-    private void OpenAddTaskListSheet()
-    {
-        addTaskListSheetOpen = true;
-    }
-
     private async Task OpenEditTaskItemSheet(TaskItem task)
     {
         selectedTask = task;
@@ -338,25 +333,5 @@
             .FirstOrDefaultAsync();
 
         editTaskItemSheetOpen = true;
-    }
-
-    private void OpenFilterTaskListSheet()
-    {
-        filterTaskListSheetOpen = true;
-    }
-
-    private void OpenSortTaskListSheet()
-    {
-        sortTaskListSheetOpen = true;
-    }
-
-    private void OpenOptionsTaskListSheet()
-    {
-        optionsTaskListSheetOpen = true;    
-    }
-
-    private void OpenAddTaskItemSheet()
-    {
-        addTaskItemSheetOpen = true;
     }
 }
