@@ -1,5 +1,51 @@
-﻿<h3>OptionsNotifSheet</h3>
+﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit notification">
+    <div class="notif-header-content">
+        <h2>@Item.Title</h2>
+        <p class="notif-label notif-options  @GetOverdueClass()">
+            <i class="ph-duotone @GetNotifIcon()" aria-hidden="true"></i>
+            @GetNotifText()
+        </p>
+    </div>
+
+    <div class="list-btns">
+        <button type="button" class="btn btn-wide btn-secondary" @onclick="ToggleReadAsync">
+            <i class="ph-duotone @(Item.IsRead? "ph-x" : "ph-check")" aria-hidden="true"></i>
+            <span> @(Item.IsRead ? "Mark notification as unread" : "Mark notification as read")</span>
+        </button>
+    </div>
+</BottomSheet>
 
 @code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set;}
+    [Parameter] public UserNotification Item { get; set; }
+    [Parameter] public EventCallback OnToggleRead { get; set; }
 
+    private BottomSheet sheet;
+
+    private async Task ToggleReadAsync()
+    {
+        await OnToggleRead.InvokeAsync();
+        await sheet.Close();
+    }
+    
+    private string GetNotifIcon()
+    {
+        return Item.Type == NotifType.Deadline ? "ph-calendar-dots" : "ph-bell";
+    }
+
+    private string GetNotifText()
+    {
+        if (Item.Type == NotifType.Deadline)
+        {
+            return Item.NotifyTime.ToString("d MMM yyyy");
+        }
+
+        return Item.NotifyTime.ToString("d MMM yyyy, h:mm tt");
+    }
+
+    private string GetOverdueClass()
+    {
+        return (Item.Type == NotifType.Deadline && Item.NotifyTime < DateTime.Today) ? "overdue" : "";
+    }
 }
