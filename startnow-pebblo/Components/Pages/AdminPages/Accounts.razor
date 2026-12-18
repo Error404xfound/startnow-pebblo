@@ -49,6 +49,9 @@ else
 
 <StatusToast @key="toastId" Message="@toastMessage" IsError="toastIsError" />
 
+
+private string? currentUserId;
+
 @code {
     private List<ApplicationUser> accounts = new();
     private ApplicationUser? accountToDelete;
@@ -77,6 +80,8 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        currentUserId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         await LoadData();
     }
 
@@ -93,7 +98,16 @@ else
         toastId++;
     }
 
-    private void AskDelete(ApplicationUser account) => accountToDelete = account;
+    private void AskDelete(ApplicationUser account)
+    {
+        if (account.Id == currentUserId)
+        {
+            ShowToast("You can't delete your own account here.", true);
+            return;
+        }
+        accountToDelete = account;
+    }
+
     private void CancelDelete() => accountToDelete = null;
 
     private async Task ConfirmDelete()
