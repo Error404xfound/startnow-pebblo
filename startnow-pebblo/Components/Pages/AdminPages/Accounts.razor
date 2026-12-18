@@ -1,28 +1,136 @@
 ﻿@page "/accounts"
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.QuickGrid
-@implements IAsyncDisposable
+@using startnow_pebblo.Components.Pages.AdminPages.TemplateTaskPages
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 
 <PageTitle>Accounts</PageTitle>
 
 <AdminHeader Title="Accounts" />
+<p class="page-note">View and manage accounts.</p>
 
-<QuickGrid Class="table" Items="context.Users">
-    <PropertyColumn Property="account => account.DisplayName" Title="Username" />
-    <PropertyColumn Property="account => account.Email" />
-    <PropertyColumn Property="account => account.RegisteredDate" Format="dd/MM/yyyy" />
-    <TemplateColumn Context="account">
-        <a href="@($"accounts/details?id={account.Id}")">View</a>
-    </TemplateColumn>
-</QuickGrid>
+<div class="toolbar">
+    <input class="form-control search-box" placeholder="Search accounts" @bind="searchText" @bind:event="oninput" />
+</div>
+
+@{
+    var filtered = FilteredAccounts;
+    var shownCount = filtered.Count();
+}
+
+<p class="count-text">Showing @shownCount @(shownCount == 1 ? "account" : "accounts")</p>
+
+@if (shownCount == 0)
+{
+    <EmptyState Title="No accounts found" Message="Try a different search." />
+}
+else
+{
+    <TableCard>
+        <QuickGrid Items="filtered">
+            <PropertyColumn Property="a => a.DisplayName" Title="Username" />
+            <PropertyColumn Property="a => a.Email" Title="Email" />
+            <PropertyColumn Property="a => a.RegisteredDate" Title="Registered" Format="dd/MM/yyyy" />
+            <TemplateColumn Title="Actions">
+                <a class="action-link" href="/accounts/details?id=@context.Id">View</a>
+                <button type="button" class="action-link danger-link" @onclick="() => AskDelete(context)">Delete</button>
+            </TemplateColumn>
+        </QuickGrid>
+    </TableCard>
+}
+
+<ConfirmDialog Show="@(accountToDelete is not null)"
+               Title="Delete this account?"
+               Message="@DeleteMessage"
+               CancelText="Keep"
+               ConfirmText="Delete"
+               OnCancel="CancelDelete"
+               OnConfirm="ConfirmDelete" />
+
+<StatusToast @key="toastId" Message="@toastMessage" IsError="toastIsError" />
+
+
+private string? currentUserId;
 
 @code {
-    private ApplicationDbContext context = default!;
+    private List<ApplicationUser> accounts = new();
+    private ApplicationUser? accountToDelete;
+    private string searchText = "";
+    private string? toastMessage;
+    private bool toastIsError;
+    private int toastId;
 
-    protected override void OnInitialized()
+    private IQueryable<ApplicationUser> FilteredAccounts
     {
-        context = DbFactory.CreateDbContext();
+        get
+        {
+            var query = accounts.AsQueryable();
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                query = query.Where(a => (a.DisplayName ?? "").ToLower().Contains(searchText.ToLower())
+                    || (a.Email ?? "").ToLower().Contains(searchText.ToLower()));
+            }
+            return query;
+        }
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    private string DeleteMessage => accountToDelete is null
+        ? ""
+        : $"\"{accountToDelete.DisplayName}\" and all their tasks will be deleted. This can't be undone.";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        currentUserId = authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var db = DbFactory.CreateDbContext();
+        accounts = await db.Users.ToListAsync();
+    }
+
+    private void ShowToast(string message, bool isError)
+    {
+        toastMessage = message;
+        toastIsError = isError;
+        toastId++;
+    }
+
+    private void AskDelete(ApplicationUser account)
+    {
+        if (account.Id == currentUserId)
+        {
+            ShowToast("You can't delete your own account here.", true);
+            return;
+        }
+        accountToDelete = account;
+    }
+
+    private void CancelDelete() => accountToDelete = null;
+
+    private async Task ConfirmDelete()
+    {
+        if (accountToDelete is null) return;
+        var id = accountToDelete.Id;
+        var name = accountToDelete.DisplayName;
+        try
+        {
+            using var db = DbFactory.CreateDbContext();
+            var row = await db.Users.FirstOrDefaultAsync(u => u.Id == id);
+            if (row is not null)
+            {
+                db.Users.Remove(row);
+                await db.SaveChangesAsync();
+            }
+            ShowToast($"Deleted \"{name}\".", false);
+        }
+        catch (Exception)
+        {
+            ShowToast("Couldn't delete the account. Nothing was changed.", true);
+        }
+        accountToDelete = null;
+        await LoadData();
+    }
 }
