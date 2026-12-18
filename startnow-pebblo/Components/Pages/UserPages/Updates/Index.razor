@@ -19,7 +19,7 @@
         <div class="notifs">
             @foreach (var notif in notifs.Where(n => n.IsRead == false))
             {
-                <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
+                <UserNotificationCard Item="notif" OnClick="() => OpenNotifSheet(notif)"></UserNotificationCard>
             }
         </div>
         <OptionsAllUnreadSheet @bind-Open="optionsUnreadSheetOpen" OnMarkAllRead="MarkAllReadAsync" OnDeleteAll="() => DeleteAllAsync(isRead: false)"></OptionsAllUnreadSheet>
@@ -36,11 +36,13 @@
         <div class="notifs">
             @foreach (var notif in notifs.Where(n => n.IsRead == true))
             {
-                <UserNotificationCard Item="notif" OnToggleRead="() => ToggleReadAsync(notif)"></UserNotificationCard>
+                <UserNotificationCard Item="notif" OnClick="() => OpenNotifSheet(notif)"></UserNotificationCard>
             }
         </div>
         <OptionsAllReadSheet @bind-Open="optionsReadSheetOpen" OnDeleteAll="() => DeleteAllAsync(isRead: true)"></OptionsAllReadSheet>
     </section>
+
+    <OptionsNotifSheet @bind-Open="optionsNotifSheetOpen" Item="selectedNotif" OnToggleRead="ToggleReadAsync"></OptionsNotifSheet>
 }
 
 @code {
@@ -48,8 +50,10 @@
     private List<UserNotification> notifs = new();
 
     private bool isDataLoaded;
+    private UserNotification selectedNotif;
     private bool optionsReadSheetOpen;
     private bool optionsUnreadSheetOpen;
+    private bool optionsNotifSheetOpen;
 
     protected override async Task OnInitializedAsync()
     {
@@ -76,16 +80,18 @@
             .ToListAsync(); // return list
     }
 
-    private async Task ToggleReadAsync(UserNotification notif)
+    private async Task ToggleReadAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        var existing = await context.UserNotification.FirstAsync(n => n.TaskItem.TaskList.UserId == userId && n.Id == notif.Id);
+        var existing = await context.UserNotification.FirstAsync(n => n.TaskItem.TaskList.UserId == userId && n.Id == selectedNotif.Id);
         existing.IsRead = !existing.IsRead;
         existing.UpdatedBy = userId;
         existing.DateUpdated = DateTime.Now;
 
         await context.SaveChangesAsync();
         await LoadNotifsAsync();
+
+        selectedNotif = notifs.First(n => n.Id == existing.Id);
     }
 
     private async Task MarkAllReadAsync()
@@ -117,5 +123,11 @@
         context.UserNotification.RemoveRange(notifsToDelete);
         await context.SaveChangesAsync();
         await LoadNotifsAsync();
+    }
+
+    private void OpenNotifSheet(UserNotification notif)
+    {
+        selectedNotif = notif;
+        optionsNotifSheetOpen = true;
     }
 }
