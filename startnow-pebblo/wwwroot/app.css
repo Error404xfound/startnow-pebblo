@@ -385,7 +385,7 @@ textarea.form-control {
 }
 
 .card-done {
-    opacity: 0.64;
+    opacity: 0.72;
 }
 
 .card-notif,
@@ -411,8 +411,7 @@ textarea.form-control {
     line-height: 1.5rem;
 }
 
-.card-done .task-title,
-.card-done .notif-title {
+.card-done .task-title {
     text-decoration: line-through;
 }
 

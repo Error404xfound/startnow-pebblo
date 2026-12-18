@@ -1,7 +1,4 @@
-﻿<div class="card card-notif @(Item.IsRead ? "card-done" : "")">
-    <button type="button" class="icon-btn @(Item.IsRead ? "icon-btn-checked" : "icon-btn-unchecked")" aria-label="Mark notification as @(Item.IsRead ? "unread" : "read")" @onclick="ToggleReadAsync">
-        <i class="@(Item.IsRead ? "ph-fill ph-check-circle" : "ph-duotone ph-circle")" aria-hidden="true"></i>
-    </button>
+﻿<div class="card card-notif @(Item.IsRead ? "card-done" : "")" @onclick="OnClick">
     <div class="notif-text">
         <p class="notif-title">@Item.Title</p>
         <p class="notif-label @GetOverdueClass()">
@@ -13,12 +10,7 @@
 
 @code {
     [Parameter, EditorRequired] public UserNotification Item { get; set; }
-    [Parameter] public EventCallback OnToggleRead { get; set; }
-
-    private async Task ToggleReadAsync()
-    {
-        await OnToggleRead.InvokeAsync();    
-    }
+    [Parameter] public EventCallback OnClick { get; set; }
 
     private string GetNotifIcon()
     {
