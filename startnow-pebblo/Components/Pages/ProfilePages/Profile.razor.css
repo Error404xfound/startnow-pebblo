@@ -1,0 +1,16 @@
+﻿.profile-title {
+    margin: var(--space-28) 0 var(--space-16);
+}
+
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    max-width: 30rem;
+}
+
+.profile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
