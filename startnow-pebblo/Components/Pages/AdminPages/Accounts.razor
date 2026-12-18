@@ -1,28 +1,64 @@
 ﻿@page "/accounts"
+@rendermode InteractiveServer
 @using Microsoft.AspNetCore.Components.QuickGrid
-@implements IAsyncDisposable
+@using startnow_pebblo.Components.Pages.AdminPages.TemplateTaskPages
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 
 <PageTitle>Accounts</PageTitle>
 
 <AdminHeader Title="Accounts" />
+<p class="page-note">View and manage accounts.</p>
 
-<QuickGrid Class="table" Items="context.Users">
-    <PropertyColumn Property="account => account.DisplayName" Title="Username" />
-    <PropertyColumn Property="account => account.Email" />
-    <PropertyColumn Property="account => account.RegisteredDate" Format="dd/MM/yyyy" />
-    <TemplateColumn Context="account">
-        <a href="@($"accounts/details?id={account.Id}")">View</a>
-    </TemplateColumn>
-</QuickGrid>
+<div class="toolbar">
+    <input class="form-control search-box" placeholder="Search accounts" @bind="searchText" @bind:event="oninput" />
+</div>
+
+@{
+    var filtered = FilteredAccounts;
+    var shownCount = filtered.Count();
+}
+
+<p class="count-text">Showing @shownCount @(shownCount == 1 ? "account" : "accounts")</p>
+
+@if (shownCount == 0)
+{
+    <EmptyState Title="No accounts found" Message="Try a different search." />
+}
+else
+{
+    <TableCard>
+        <QuickGrid Items="filtered">
+            <PropertyColumn Property="a => a.DisplayName" Title="Username" />
+            <PropertyColumn Property="a => a.Email" Title="Email" />
+            <PropertyColumn Property="a => a.RegisteredDate" Title="Registered" Format="dd/MM/yyyy" />
+            <TemplateColumn Title="Actions">
+                <a class="action-link" href="/accounts/details?id=@context.Id">View</a>
+            </TemplateColumn>
+        </QuickGrid>
+    </TableCard>
+}
 
 @code {
-    private ApplicationDbContext context = default!;
+    private List<ApplicationUser> accounts = new();
+    private string searchText = "";
 
-    protected override void OnInitialized()
+    private IQueryable<ApplicationUser> FilteredAccounts
     {
-        context = DbFactory.CreateDbContext();
+        get
+        {
+            var query = accounts.AsQueryable();
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                query = query.Where(a => (a.DisplayName ?? "").ToLower().Contains(searchText.ToLower())
+                    || (a.Email ?? "").ToLower().Contains(searchText.ToLower()));
+            }
+            return query;
+        }
     }
 
-    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        using var db = DbFactory.CreateDbContext();
+        accounts = await db.Users.ToListAsync();
+    }
 }
