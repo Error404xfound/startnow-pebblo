@@ -23,6 +23,16 @@
         </div>
         <button type="submit" class="btn btn-wide btn-primary">Save</button>
     </EditForm>
+
+    <div class="profile-actions">
+        <a class="btn btn-wide btn-secondary" href="Account/Manage/ChangePassword">Change password</a>
+        <a class="btn btn-wide btn-secondary" href="Account/Manage/DeletePersonalData">Delete account</a>
+        <form action="Account/Logout" method="post">
+            <AntiforgeryToken />
+            <input type="hidden" name="ReturnUrl" value="" />
+            <button type="submit" class="btn btn-wide btn-secondary">Log out</button>
+        </form>
+    </div>
 </div>
 
 <StatusToast Message="@toastMessage" IsError="toastIsError" />
