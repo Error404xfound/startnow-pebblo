@@ -15,13 +15,6 @@
     white-space: nowrap;
 }
 
-.section-actions {
-    display: flex;
-    flex-direction: row;
-    gap: var(--space-16);
-    flex-shrink: 0;
-}
-
-    .section-actions ::deep .icon-btn i {
+    .row-icon-btns ::deep .icon-btn i {
         font-size: 1.75rem;
     }
