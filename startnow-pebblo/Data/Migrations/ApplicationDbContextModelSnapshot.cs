@@ -366,7 +366,6 @@ namespace startnow_pebblo.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Microcopy")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 

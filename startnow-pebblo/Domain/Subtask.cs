@@ -9,7 +9,7 @@ namespace startnow_pebblo.Domain
         public string Title { get; set; }
 
         [StringLength(100, ErrorMessage = "Microcopy cannot be more than 100 characters")]
-        public string Microcopy { get; set; }
+        public string? Microcopy { get; set; }
 
         public bool IsCompleted { get; set; }
 
