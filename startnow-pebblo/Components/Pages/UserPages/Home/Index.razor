@@ -77,6 +77,7 @@
     private List<TaskList> taskLists = new();
     private TaskList? selectedList;
     private List<TaskItem> tasks = new();
+    private List<Subtask> subtasks = new();
     private string? userId;
     private string displayName;
     private bool isDataLoaded;
@@ -131,14 +132,27 @@
             .ToListAsync();
     }
 
+    private async Task LoadSubtaskAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        subtasks = await context.Subtask
+            .AsNoTracking()
+            .Where(s => s.TaskItem.TaskList.UserId == userId && s.TaskItem.TaskListId == selectedList!.Id)
+            .OrderBy(s => s.OrderNo)
+            .ToListAsync();
+    }
+
     private async Task SelectListAsync(TaskList? list)
     {
         selectedList = list;
         tasks = new();
+        subtasks = new();
 
         if (selectedList != null)
         {
             await LoadTaskAsync();
+            await LoadSubtaskAsync();
         }
     }
 
