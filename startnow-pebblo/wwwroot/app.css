@@ -399,12 +399,21 @@ textarea.form-control {
     opacity: 0.72;
 }
 
-.card-notif,
+.card-subtask,
 .card-task {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: var(--space-12);
+}
+
+.subtask-content,
+.task-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-8);
 }
 
 .notif-text,
@@ -414,6 +423,7 @@ textarea.form-control {
     gap: var(--space-8);
 }
 
+.subtask-title,
 .notif-title,
 .task-title {
     overflow-wrap: anywhere;

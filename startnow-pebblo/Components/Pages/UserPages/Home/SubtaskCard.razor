@@ -1,31 +1,32 @@
 ﻿<div class="card card-subtask" @onclick="OnClick">
-    <div class="subtask-main">
-        <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete subtask" @onclick:stopPropagation="true">
-            <i class="ph-duotone ph-circle" aria-hidden="true"></i>
-        </button>
-        <p class="subtask-title">@Item.Title</p>
-    </div>
-    <div class="popover-anchor" @onclick:stopPropagation="true">
-        <button type="button" class="icon-btn" aria-label="Subtask options" @onclick="() => optionsSubtaskOpen = true">
-            <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
-        </button>
+    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete subtask" @onclick:stopPropagation="true">
+       <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+    </button>
 
-        <Popover @bind-Open="optionsSubtaskOpen" Label="Subtask options">
-            <div class="column-btns column-btns-small">
-                <button type="button" class="btn btn-small btn-secondary" @onclick="MoveUpAsync">
-                    <i class="ph-duotone ph-arrow-up" aria-hidden="true"></i>
-                    <span>Move subtask up</span>
-                </button>
-                <button type="button" class="btn btn-small btn-secondary" @onclick="MoveDownAsync">
-                    <i class="ph-duotone ph-arrow-down" aria-hidden="true"></i>
-                    <span>Move subtask down</span>
-                </button>
-                <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">
-                    <i class="ph-duotone ph-trash" aria-hidden="true"></i>
-                    <span>Delete subtask</span>
-                </button>
-            </div>
-        </Popover>
+    <div class="subtask-content">
+        <p class="subtask-title">@Item.Title</p>
+        <div class="popover-anchor" @onclick:stopPropagation="true">
+            <button type="button" class="icon-btn" aria-label="Subtask options" @onclick="() => optionsSubtaskOpen = true">
+                <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
+            </button>
+
+            <Popover @bind-Open="optionsSubtaskOpen" Label="Subtask options">
+                <div class="column-btns column-btns-small">
+                    <button type="button" class="btn btn-small btn-secondary" @onclick="MoveUpAsync">
+                        <i class="ph-duotone ph-arrow-up" aria-hidden="true"></i>
+                        <span>Move subtask up</span>
+                    </button>
+                    <button type="button" class="btn btn-small btn-secondary" @onclick="MoveDownAsync">
+                        <i class="ph-duotone ph-arrow-down" aria-hidden="true"></i>
+                        <span>Move subtask down</span>
+                    </button>
+                    <button type="button" class="btn btn-small btn-danger" @onclick="DeleteAsync">
+                        <i class="ph-duotone ph-trash" aria-hidden="true"></i>
+                        <span>Delete subtask</span>
+                    </button>
+                </div>
+            </Popover>
+        </div>
     </div>
 </div>
 

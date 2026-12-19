@@ -1,0 +1,9 @@
+/* CSS for SubtaskCard component */
+.card-subtask {
+    gap: var(--space-8);
+}
+
+.subtask-content {
+    flex: 1;
+    min-width: 0;
+}
