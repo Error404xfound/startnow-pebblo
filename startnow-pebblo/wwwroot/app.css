@@ -261,6 +261,10 @@ h1:focus {
     gap: var(--space-16);
 }
 
+.column-btns-small {
+    gap: var(--space-12);
+}
+
 .row-icon-btns {
     display: flex;
     flex-direction: row;
