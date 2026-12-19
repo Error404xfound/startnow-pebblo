@@ -8,7 +8,6 @@ namespace startnow_pebblo.Domain
         [StringLength(100, ErrorMessage = "Title cannot be more than 100 characters")]
         public string Title { get; set; }
 
-        [Required(ErrorMessage = "Please enter the subtask's microcopy")]
         [StringLength(100, ErrorMessage = "Microcopy cannot be more than 100 characters")]
         public string Microcopy { get; set; }
 
