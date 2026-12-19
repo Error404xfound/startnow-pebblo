@@ -49,13 +49,11 @@ else
 
 <StatusToast @key="toastId" Message="@toastMessage" IsError="toastIsError" />
 
-
-private string? currentUserId;
-
 @code {
     private List<ApplicationUser> accounts = new();
     private ApplicationUser? accountToDelete;
     private string searchText = "";
+    private string? currentUserId;
     private string? toastMessage;
     private bool toastIsError;
     private int toastId;
