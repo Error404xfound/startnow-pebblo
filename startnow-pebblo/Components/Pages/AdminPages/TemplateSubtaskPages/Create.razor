@@ -13,46 +13,56 @@
     <div class="col-md-4">
         <EditForm method="post" Model="TemplateSubtask" OnValidSubmit="AddTemplateSubtask" FormName="create" Enhance>
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert"/>
+            <ValidationSummary class="text-danger" role="alert" />
             <div class="mb-3">
                 <span class="text-danger">*</span>
-                <label for="title" class="form-label">Title:</label> 
-                <InputText id="title" @bind-Value="TemplateSubtask.Title" class="form-control" aria-required="true"/> 
-                <ValidationMessage For="() => TemplateSubtask.Title" class="text-danger" /> 
-            </div>        
+                <label for="title" class="form-label">Title:</label>
+                <InputText id="title" @bind-Value="TemplateSubtask.Title" class="form-control" aria-required="true" />
+                <ValidationMessage For="() => TemplateSubtask.Title" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="microcopy" class="form-label">Microcopy:</label> 
-                <InputText id="microcopy" @bind-Value="TemplateSubtask.Microcopy" class="form-control" /> 
-                <ValidationMessage For="() => TemplateSubtask.Microcopy" class="text-danger" /> 
-            </div>        
+                <label for="microcopy" class="form-label">Microcopy:</label>
+                <InputText id="microcopy" @bind-Value="TemplateSubtask.Microcopy" class="form-control" />
+                <ValidationMessage For="() => TemplateSubtask.Microcopy" class="text-danger" />
+            </div>
             <div class="mb-3">
-                <label for="orderno" class="form-label">OrderNo:</label> 
-                <InputNumber id="orderno" @bind-Value="TemplateSubtask.OrderNo" class="form-control" /> 
-                <ValidationMessage For="() => TemplateSubtask.OrderNo" class="text-danger" /> 
-            </div>        
-                 
-         
+                <label for="orderno" class="form-label">OrderNo:</label>
+                <InputNumber id="orderno" @bind-Value="TemplateSubtask.OrderNo" class="form-control" />
+                <ValidationMessage For="() => TemplateSubtask.OrderNo" class="text-danger" />
+            </div>
+
             <button type="submit" class="btn btn-primary">Create</button>
         </EditForm>
     </div>
 </div>
 
 <div>
-    <a href="/templatesubtasks">Back to List</a>
+    <a href="@($"/templatetasks/details?id={TemplateTaskId}")">Back to template</a>
 </div>
 
 @code {
+    [SupplyParameterFromQuery]
+    private int TemplateTaskId { get; set; }
+
     [SupplyParameterFromForm]
     private TemplateSubtask TemplateSubtask { get; set; } = default!;
 
-    protected override void OnInitialized() => TemplateSubtask ??= new();
+    protected override void OnInitialized()
+    {
+        TemplateSubtask ??= new();
 
-    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+        if (TemplateTaskId == 0)
+        {
+            NavigationManager.NotFound();
+        }
+    }
+
     private async Task AddTemplateSubtask()
     {
         using var context = DbFactory.CreateDbContext();
+        TemplateSubtask.TemplateTaskId = TemplateTaskId;
         context.TemplateSubtask.Add(TemplateSubtask);
         await context.SaveChangesAsync();
-        NavigationManager.NavigateTo("/templatesubtasks");
+        NavigationManager.NavigateTo($"/templatetasks/details?id={TemplateTaskId}");
     }
 }

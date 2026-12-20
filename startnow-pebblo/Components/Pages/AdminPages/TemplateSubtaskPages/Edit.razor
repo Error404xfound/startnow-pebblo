@@ -19,12 +19,13 @@ else
         <div class="col-md-4">
             <EditForm method="post" Model="TemplateSubtask" OnValidSubmit="UpdateTemplateSubtask" FormName="edit" Enhance>
                 <DataAnnotationsValidator />
-                <ValidationSummary role="alert"/>
+                <ValidationSummary role="alert" />
                 <input type="hidden" name="TemplateSubtask.Id" value="@TemplateSubtask.Id" />
+                <input type="hidden" name="TemplateSubtask.TemplateTaskId" value="@TemplateSubtask.TemplateTaskId" />
                 <div class="mb-3">
-                <span class="text-danger">*</span>
+                    <span class="text-danger">*</span>
                     <label for="title" class="form-label">Title:</label>
-                    <InputText id="title" @bind-Value="TemplateSubtask.Title" class="form-control" aria-required="true"/>
+                    <InputText id="title" @bind-Value="TemplateSubtask.Title" class="form-control" aria-required="true" />
                     <ValidationMessage For="() => TemplateSubtask.Title" class="text-danger" />
                 </div>
                 <div class="mb-3">
@@ -37,7 +38,7 @@ else
                     <InputNumber id="orderno" @bind-Value="TemplateSubtask.OrderNo" class="form-control" />
                     <ValidationMessage For="() => TemplateSubtask.OrderNo" class="text-danger" />
                 </div>
-                
+
                 <button type="submit" class="btn btn-primary">Save</button>
             </EditForm>
         </div>
@@ -69,8 +70,6 @@ else
         }
     }
 
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
     private async Task UpdateTemplateSubtask()
     {
         using var context = DbFactory.CreateDbContext();
