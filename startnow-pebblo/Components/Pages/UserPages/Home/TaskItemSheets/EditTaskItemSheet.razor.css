@@ -67,11 +67,6 @@
     gap: var(--space-8);
 }
 
-.subtasks-title {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-}
-
 .subtasks {
     display: flex;
     flex-direction: column;
