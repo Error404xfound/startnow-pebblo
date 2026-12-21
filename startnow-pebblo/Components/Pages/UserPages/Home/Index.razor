@@ -41,8 +41,8 @@
                 </Actions>
             </SectionHeader>
 
-            <div class="tasks">
-                @foreach (var task in tasks)
+            <div class="incomplete-tasks">
+                @foreach (var task in tasks.Where(t => t.IsCompleted == false))
                 {
                     <TaskItemCard Item="task" 
                     Subtasks="GetSubtasksOfTask(task)" 
@@ -51,30 +51,48 @@
                 }
             </div>
 
-            <button type="button" class="add-task-btn" aria-label="Add task" @onclick="() => addTaskItemSheetOpen = true">
-                <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
-            </button>
-
-            <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
-            <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen"
-                               Item="selectedTask"
-                               Subtasks="GetSubtasksOfTask(selectedTask)"
-                               ReminderTime="selectedTaskReminder"
-                               OnRename="RenameTaskAsync"
-                               OnRenameSubtask="RenameSubtaskAsync"
-                               OnSetPriority="SetPriorityAsync"
-                               OnSetDeadline="SetTaskDeadlineAsync"
-                               OnSetEstimatedTime="SetEstimatedTimeAsync"
-                               OnSetReminder="SetTaskReminderAsync"
-                               OnAddSubtask="AddSubtaskAsync"
-                               OnDelete="DeleteTaskAsync"
-                               OnDeleteSubtask="DeleteSubtaskAsync"
-                               OnMoveSubtaskUp="MoveSubtaskUp"
-                               OnMoveSubtaskDown="MoveSubtaskDown"
-                               OnToggleCompleteSubtask="ToggleCompleteSubtask"
-                               OnToggleCompleteTask="ToggleCompleteTask"></EditTaskItemSheet>
-
+            <section class="completed-tasks-section">
+                <SectionHeader Title="Completed Tasks" ClassModifier="section-heading-small">
+                    <Actions>
+                        <button type="button" class="icon-btn" aria-label="Collapse completed tasks" aria-expanded="true">
+                            <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
+                        </button>
+                    </Actions>
+                </SectionHeader>
+                <div class="completed-tasks">
+                    @foreach (var task in tasks.Where(t => t.IsCompleted == true))
+                    {
+                        <TaskItemCard Item="task"
+                                      Subtasks="GetSubtasksOfTask(task)"
+                                      OnClick="() => OpenEditTaskItemSheet(task)"
+                                      OnToggleComplete="() => ToggleCompleteTask(task.Id)"></TaskItemCard>
+                    }
+                </div>
+            </section>
         </section>
+
+        <button type="button" class="add-task-btn" aria-label="Add task" @onclick="() => addTaskItemSheetOpen = true">
+            <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
+        </button>
+
+        <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
+        <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen"
+                           Item="selectedTask"
+                           Subtasks="GetSubtasksOfTask(selectedTask)"
+                           ReminderTime="selectedTaskReminder"
+                           OnRename="RenameTaskAsync"
+                           OnRenameSubtask="RenameSubtaskAsync"
+                           OnSetPriority="SetPriorityAsync"
+                           OnSetDeadline="SetTaskDeadlineAsync"
+                           OnSetEstimatedTime="SetEstimatedTimeAsync"
+                           OnSetReminder="SetTaskReminderAsync"
+                           OnAddSubtask="AddSubtaskAsync"
+                           OnDelete="DeleteTaskAsync"
+                           OnDeleteSubtask="DeleteSubtaskAsync"
+                           OnMoveSubtaskUp="MoveSubtaskUp"
+                           OnMoveSubtaskDown="MoveSubtaskDown"
+                           OnToggleCompleteSubtask="ToggleCompleteSubtask"
+                           OnToggleCompleteTask="ToggleCompleteTask"></EditTaskItemSheet>
 
         <OptionsTaskListSheet @bind-Open="optionsTaskListSheetOpen" List="selectedList" OnRename="RenameListAsync" OnDelete="DeleteListAsync"></OptionsTaskListSheet>
         <FilterTaskListSheet @bind-Open="filterTaskListSheetOpen"></FilterTaskListSheet>
@@ -499,5 +517,6 @@
 
         await context.SaveChangesAsync();
         await LoadSubtaskAsync();
+        await LoadTaskAsync();
     }
 }
