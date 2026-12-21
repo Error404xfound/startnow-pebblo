@@ -1,4 +1,4 @@
-﻿<div class="card @(Item.IsRead ? "card-done" : "")" @onclick="OnClick">
+﻿<div class="card @GetDoneClass()" @onclick="OnClick">
     <div class="notif-text">
         <p class="notif-title">@Item.Title</p>
         <p class="notif-label @GetOverdueClass()">
@@ -11,6 +11,11 @@
 @code {
     [Parameter, EditorRequired] public UserNotification Item { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
+
+    private string GetDoneClass()
+    {
+        return Item.IsRead ? "card-done" : "";
+    }
 
     private string GetNotifIcon()
     {
