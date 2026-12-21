@@ -1,10 +1,17 @@
 ﻿<div class="card card-subtask" @onclick="OnClick">
     <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete subtask" @onclick:stopPropagation="true">
-       <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+        <i class="ph-duotone ph-circle" aria-hidden="true"></i>
     </button>
 
     <div class="subtask-content">
-        <p class="subtask-title">@Item.Title</p>
+        <div class="subtask-title-field" @onclick:stopPropagation="true">
+            <EditForm EditContext="editContext" OnValidSubmit="SaveTitleAsync">
+                <DataAnnotationsValidator />
+                <InputText class="subtask-input" @bind-Value="editingSubtask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Subtask title" maxlength="100" enterkeyhint="done" />
+                <ValidationMessage For="() => editingSubtask.Title" />
+            </EditForm>
+        </div>
+
         <div class="popover-anchor" @onclick:stopPropagation="true">
             <button type="button" class="icon-btn" aria-label="Subtask options" @onclick="() => optionsSubtaskOpen = true">
                 <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
@@ -33,11 +40,44 @@
 @code {
     [Parameter, EditorRequired] public Subtask Item { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public EventCallback<string> OnRename { get; set; }
     [Parameter] public EventCallback OnMoveUp { get; set; }
     [Parameter] public EventCallback OnMoveDown { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
 
     private bool optionsSubtaskOpen;
+    private Subtask editingSubtask = new();
+    private EditContext editContext = new(new Subtask());
+    private string savedTitle = "";
+
+    protected override void OnParametersSet()
+    {
+        if (editingSubtask.Id != Item.Id)
+        {
+            editingSubtask = new Subtask { Id = Item.Id, Title = Item.Title };
+            editContext = new EditContext(editingSubtask);
+            savedTitle = editingSubtask.Title;
+        }
+    }
+
+    private async Task AutoSaveTitleAsync()
+    {
+        if (editContext.Validate())
+        {
+            await SaveTitleAsync();
+        }
+    }
+
+    private async Task SaveTitleAsync()
+    {
+        if (editingSubtask.Title == savedTitle)
+        {
+            return;
+        }
+
+        savedTitle = editingSubtask.Title;
+        await OnRename.InvokeAsync(editingSubtask.Title);
+    }
 
     private async Task MoveUpAsync()
     {

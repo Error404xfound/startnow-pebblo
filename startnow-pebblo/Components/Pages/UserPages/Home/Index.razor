@@ -187,23 +187,23 @@
         await LoadTaskAsync();
     }
 
-   private async Task AddSubtaskAsync(Subtask newSubtask)
-{
-    using var context = DbFactory.CreateDbContext();
-    var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
+    private async Task AddSubtaskAsync(Subtask newSubtask)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
 
-    newSubtask.TaskItemId = task.Id;
-    newSubtask.OrderNo = subtasks.Where(s => s.TaskItemId == task.Id).Select(s => s.OrderNo).DefaultIfEmpty(0).Max() + 1;
-    newSubtask.CreatedBy = userId;
-    newSubtask.UpdatedBy = userId;
-    newSubtask.DateCreated = DateTime.Now;
-    newSubtask.DateUpdated = DateTime.Now;
+        newSubtask.TaskItemId = task.Id;
+        newSubtask.OrderNo = subtasks.Where(s => s.TaskItemId == task.Id).Select(s => s.OrderNo).DefaultIfEmpty(0).Max() + 1;
+        newSubtask.CreatedBy = userId;
+        newSubtask.UpdatedBy = userId;
+        newSubtask.DateCreated = DateTime.Now;
+        newSubtask.DateUpdated = DateTime.Now;
 
-    context.Add(newSubtask);
-    await context.SaveChangesAsync();
+        context.Add(newSubtask);
+        await context.SaveChangesAsync();
 
-    await LoadSubtaskAsync();
-}
+        await LoadSubtaskAsync();
+    }
 
     private async Task AddListAsync(TaskList newList)
     {
@@ -269,6 +269,20 @@
 
         await context.SaveChangesAsync();
         await LoadTaskAsync();
+    }
+
+    private async Task RenameSubtaskAsync(Subtask editedSubtask)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var subtask = await context.Subtask.FirstAsync(s => s.Id == editedSubtask!.Id && s.TaskItem.TaskList.UserId == userId);
+
+        subtask.Title = editedSubtask.Title;
+        subtask.UpdatedBy = userId;
+        subtask.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadSubtaskAsync();
+
     }
 
     private async Task SetPriorityAsync(PriorityType? priority)
