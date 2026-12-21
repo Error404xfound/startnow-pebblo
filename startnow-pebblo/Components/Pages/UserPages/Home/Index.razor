@@ -62,6 +62,7 @@
                                OnSetDeadline="SetTaskDeadlineAsync"
                                OnSetEstimatedTime="SetEstimatedTimeAsync"
                                OnSetReminder="SetTaskReminderAsync"
+                               OnAddSubtask="AddSubtaskAsync"
                                OnDelete="DeleteTaskAsync"></EditTaskItemSheet>
 
         </section>
@@ -185,6 +186,24 @@
 
         await LoadTaskAsync();
     }
+
+   private async Task AddSubtaskAsync(Subtask newSubtask)
+{
+    using var context = DbFactory.CreateDbContext();
+    var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
+
+    newSubtask.TaskItemId = task.Id;
+    newSubtask.OrderNo = subtasks.Where(s => s.TaskItemId == task.Id).Select(s => s.OrderNo).DefaultIfEmpty(0).Max() + 1;
+    newSubtask.CreatedBy = userId;
+    newSubtask.UpdatedBy = userId;
+    newSubtask.DateCreated = DateTime.Now;
+    newSubtask.DateUpdated = DateTime.Now;
+
+    context.Add(newSubtask);
+    await context.SaveChangesAsync();
+
+    await LoadSubtaskAsync();
+}
 
     private async Task AddListAsync(TaskList newList)
     {
