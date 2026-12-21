@@ -61,12 +61,13 @@
 
 
         <section class="subtask-section">
-            <div class="subtasks-header">
-                <h3 class="subtasks-title">Subtasks</h3>
-                <button type="button" class="icon-btn" aria-label="Collapse subtasks" aria-expanded="true">
-                    <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
-                </button>
-            </div>
+            <SectionHeader Title="Subtasks" ClassModifier="section-heading-small">
+                <Actions>
+                    <button type="button" class="icon-btn" aria-label="Collapse subtasks" aria-expanded="true">
+                        <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
+                    </button>
+                </Actions>
+            </SectionHeader>
             <div class="subtasks-main">
                 @if (Subtasks.Count > 0 || addingSubtask)
                 {
