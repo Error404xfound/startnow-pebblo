@@ -70,26 +70,6 @@
     margin-top: var(--space-20);
 }
 
-.subtask-title-field ::deep .subtask-input {
-    background: none;
-    border: none;
-    font-size: 1.25rem;
-    font-weight: 500;
-    font-family: var(--font-body);
-    width: 100%;
-    overflow-x: auto;
-    color: var(--color-primary-text);
-    line-height: 1.5rem;
-}
-
-    .subtask-title-field ::deep .subtask-input::placeholder {
-        color: var(--color-secondary-text);
-    }
-
-    .subtask-title-field ::deep .subtask-input:focus {
-        outline: none;
-    }
-
 .column-btns {
     margin-top: var(--space-20);
 }

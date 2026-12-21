@@ -381,6 +381,26 @@ h1:focus {
         outline: none;
     }
 
+.subtask-input {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    font-weight: 500;
+    font-family: var(--font-body);
+    width: 100%;
+    overflow-x: auto;
+    color: var(--color-primary-text);
+    line-height: 1.5rem;
+}
+
+    .subtask-input::placeholder {
+        color: var(--color-secondary-text);
+    }
+
+   .subtask-input:focus {
+        outline: none;
+    }
+
 textarea.form-control {
     padding: var(--space-12) var(--space-20);
     border-radius: var(--radius-md);
