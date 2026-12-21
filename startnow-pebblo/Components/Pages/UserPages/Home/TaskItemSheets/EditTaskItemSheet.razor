@@ -67,12 +67,24 @@
                     <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
                 </button>
             </div>
-            @if (Subtasks.Count > 0)
+            @if (Subtasks.Count > 0 || addingSubtask)
             {
                 <div class="subtasks">
                     @foreach (var subtask in Subtasks)
                     {
                         <SubtaskCard Item="subtask"></SubtaskCard>
+                    }
+
+                    @if (addingSubtask) {
+                        <div class="card card-subtask">
+                            <div class="subtask-title-field">
+                                <EditForm EditContext="newSubtaskContext" OnValidSubmit="SaveNewSubtaskAsync">
+                                    <DataAnnotationsValidator />
+                                    <InputText class="subtask-input" @bind-Value="newSubtask.Title" @onblur="SaveNewSubtaskOnBlurAsync" autofocus placeholder="e.g. Open your laptop" aria-label="New subtask title" maxlength="100" enterkeyhint="done" />
+                                    <ValidationMessage For="() => newSubtask.Title" />
+                                </EditForm>
+                            </div>
+                        </div>
                     }
                 </div>
             }
@@ -88,7 +100,7 @@
                         <span>Tailored breakdown</span>
                     </button>
                 }
-                <button type="button" class="btn btn-wide btn-secondary">
+                <button type="button" class="btn btn-wide btn-secondary" @onclick="StartAddingSubtask">
                     <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
                     <span>Add subtask</span>
                 </button>
@@ -108,15 +120,20 @@
     [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
     [Parameter] public EventCallback<DateTime?> OnSetReminder { get; set; }
     [Parameter] public DateTime? ReminderTime { get; set; } 
-    private BottomSheet sheet;
+    [Parameter] public EventCallback<string> OnAddSubtask { get; set; }
 
+
+    private BottomSheet sheet;
     private DateTime? reminderTime;
     private TaskItem editingTask = new();
-    private EditContext editContext = new(new TaskItem());
+    private Subtask newSubtask = new();
+    private EditContext newSubtaskContext = new(new Subtask());
+    private EditContext editContext = new(new TaskItem()); 
     private string savedTitle = "";
     private bool wasOpen;
     private bool deleting;
     private bool optionsOpen;
+    private bool addingSubtask;
 
     protected override void OnParametersSet()
     {
@@ -126,6 +143,7 @@
             reminderTime = ReminderTime;
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
+            addingSubtask = false;
         }
         wasOpen = Open;
     }
@@ -223,5 +241,42 @@
         }
 
         return "";    
+    }
+
+    private void StartAddingSubtask()
+    {
+        newSubtask = new Subtask();
+        newSubtaskContext = new EditContext(newSubtask);
+        addingSubtask = true;
+    }
+
+    private async Task SaveNewSubtaskAsync()
+    {
+        if (!addingSubtask)
+        {
+            return;
+        }
+
+        addingSubtask = false;
+        await OnAddSubtask.InvokeAsync(newSubtask.Title);
+    }
+
+    private async Task SaveNewSubtaskOnBlurAsync()
+    {
+        if (!addingSubtask)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(newSubtask.Title))
+        {
+            addingSubtask = false;
+            return;
+        }
+
+        if (newSubtaskContext.Validate())
+        {
+            await SaveNewSubtaskAsync();
+        }
     }
 }
