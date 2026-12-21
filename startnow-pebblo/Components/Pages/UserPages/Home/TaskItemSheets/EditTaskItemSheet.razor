@@ -1,13 +1,4 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
-    @if (currentView != SheetView.Main)
-    {
-        <button type="button" class="icon-btn sheet-back" aria-label="Back" @onclick="() => currentView = SheetView.Main">
-            <i class="ph-duotone ph-arrow-u-up-left" aria-hidden="true"></i>
-        </button>
-    }
-
-    @if (currentView == SheetView.Main)
-    {
         <div class="task-header">
             <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task">
                 <i class="ph-duotone ph-circle" aria-hidden="true"></i>
@@ -23,7 +14,7 @@
                         </EditForm>
                     </div>
                     <div class="popover-anchor">
-                        <button type="button" class="icon-btn" aria-label="Task options" @onclick="() => optionsOpen = true">
+                        <button type="button" class="icon-btn icon-btn-large" aria-label="Task options" @onclick="() => optionsOpen = true">
                             <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
                         </button>
 
@@ -69,39 +60,66 @@
         </div>
 
 
-        <section class="subtasks">
+        <section class="subtask-section">
             <div class="subtasks-header">
                 <h3 class="subtasks-title">Subtasks</h3>
                 <button type="button" class="icon-btn" aria-label="Collapse subtasks" aria-expanded="true">
                     <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
                 </button>
             </div>
-            <div class="list-btns">
-                <button type="button" class="btn btn-wide btn-primary">
-                    <i class="ph-duotone ph-magic-wand" aria-hidden="true"></i>
-                    <span>Quick breakdown</span>
-                </button>
-                <button type="button" class="btn btn-wide btn-outline-primary">
-                    <i class="ph-duotone ph-paperclip" aria-hidden="true"></i>
-                    <span>Tailored breakdown</span>
-                </button>
-                <button type="button" class="btn btn-wide btn-secondary">
-                    <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
-                    <span>Add subtask</span>
-                </button>
+            <div class="subtasks-main">
+                @if (Subtasks.Count > 0 || addingSubtask)
+                {
+                    <div class="subtasks">
+                        @foreach (var subtask in Subtasks)
+                        {
+                            <SubtaskCard Item="subtask"
+                                         OnRename="(string title) => RenameSubtaskAsync(subtask,title)"
+                                         OnDelete="() => OnDeleteSubtask.InvokeAsync(subtask.Id)"
+                                         OnMoveUp="() => OnMoveSubtaskUp.InvokeAsync(subtask.Id)"
+                                         OnMoveDown="() => OnMoveSubtaskDown.InvokeAsync(subtask.Id)"></SubtaskCard>
+                        }
+
+                        @if (addingSubtask)
+                        {
+                            <div class="card card-subtask">
+                                <div class="subtask-title-field">
+                                    <EditForm EditContext="newSubtaskContext" OnValidSubmit="SaveNewSubtaskAsync">
+                                        <DataAnnotationsValidator />
+                                        <InputText class="subtask-input" @bind-Value="newSubtask.Title" @onblur="SaveNewSubtaskOnBlurAsync" autofocus placeholder="e.g. Open your laptop" aria-label="New subtask title" maxlength="100" enterkeyhint="done" />
+                                        <ValidationMessage For="() => newSubtask.Title" />
+                                    </EditForm>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                <div class="column-btns">
+                    @if (Subtasks.Count <= 0)
+                    {
+                        <button type="button" class="btn btn-wide btn-primary">
+                            <i class="ph-duotone ph-magic-wand" aria-hidden="true"></i>
+                            <span>Quick breakdown</span>
+                        </button>
+                        <button type="button" class="btn btn-wide btn-outline-primary">
+                            <i class="ph-duotone ph-paperclip" aria-hidden="true"></i>
+                            <span>Tailored breakdown</span>
+                        </button>
+                    }
+                    <button type="button" class="btn btn-wide btn-secondary" @onclick="StartAddingSubtask">
+                        <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
+                        <span>Add subtask</span>
+                    </button>
+                </div>
             </div>
         </section>
-    }
-    else if (currentView == SheetView.Subtask)
-    {
-        //TODO for subtask sheet
-    }
-    </BottomSheet>
+</BottomSheet>
 
 @code {
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public TaskItem Item { get; set; }
+    [Parameter] public List<Subtask> Subtasks { get; set; } = new();
     [Parameter] public EventCallback<string> OnRename { get; set; }
     [Parameter] public EventCallback OnDelete { get; set; }
     [Parameter] public EventCallback<PriorityType?> OnSetPriority { get; set; }
@@ -109,16 +127,24 @@
     [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
     [Parameter] public EventCallback<DateTime?> OnSetReminder { get; set; }
     [Parameter] public DateTime? ReminderTime { get; set; } 
-    private BottomSheet sheet;
+    [Parameter] public EventCallback<Subtask> OnAddSubtask { get; set; }
+    [Parameter] public EventCallback<Subtask> OnRenameSubtask { get; set; }
+    [Parameter] public EventCallback<int> OnDeleteSubtask { get; set; }
+    [Parameter] public EventCallback<int> OnMoveSubtaskUp { get; set; }
+    [Parameter] public EventCallback<int> OnMoveSubtaskDown { get; set; }
 
+
+    private BottomSheet sheet;
     private DateTime? reminderTime;
     private TaskItem editingTask = new();
-    private EditContext editContext = new(new TaskItem());
+    private Subtask newSubtask = new();
+    private EditContext newSubtaskContext = new(new Subtask());
+    private EditContext editContext = new(new TaskItem()); 
     private string savedTitle = "";
     private bool wasOpen;
     private bool deleting;
-    private SheetView currentView;
     private bool optionsOpen;
+    private bool addingSubtask;
 
     protected override void OnParametersSet()
     {
@@ -128,7 +154,7 @@
             reminderTime = ReminderTime;
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
-            currentView = SheetView.Main;
+            addingSubtask = false;
         }
         wasOpen = Open;
     }
@@ -157,6 +183,11 @@
         savedTitle = editingTask.Title;
         await OnRename.InvokeAsync(editingTask.Title);
     }
+
+    private async Task RenameSubtaskAsync(Subtask subtask, string title)
+    {
+        await OnRenameSubtask.InvokeAsync(new Subtask { Id = subtask.Id, Title = title}); // needed as eventcallback can only return one value at a time
+}       
 
     private async Task DeleteAsync()
     {
@@ -228,9 +259,40 @@
         return "";    
     }
 
-    private enum SheetView
+    private void StartAddingSubtask()
     {
-        Main,
-        Subtask
+        newSubtask = new Subtask();
+        newSubtaskContext = new EditContext(newSubtask);
+        addingSubtask = true;
+    }
+
+    private async Task SaveNewSubtaskAsync()
+    {
+        if (!addingSubtask)
+        {
+            return;
+        }
+
+        addingSubtask = false;
+        await OnAddSubtask.InvokeAsync(newSubtask);
+    }
+
+    private async Task SaveNewSubtaskOnBlurAsync()
+    {
+        if (!addingSubtask)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(newSubtask.Title))
+        {
+            addingSubtask = false;
+            return;
+        }
+
+        if (newSubtaskContext.Validate())
+        {
+            await SaveNewSubtaskAsync();
+        }
     }
 }

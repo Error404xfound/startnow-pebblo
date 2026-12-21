@@ -21,6 +21,7 @@
     gap: var(--space-8);
 }
 
+.subtask-title-field,
 .task-title-field {
     flex: 1;
     min-width: 0;
@@ -50,11 +51,7 @@
     scroll-padding-right: var(--space-20);
 }
 
-.sheet-back {
-    margin-bottom: var(--space-12);
-}
-
-.subtasks {
+.subtask-section {
     margin-top: var(--space-28);
 }
 
@@ -66,12 +63,20 @@
     gap: var(--space-8);
 }
 
-.subtasks-title {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
+.subtasks-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
 }
 
-.list-btns {
+.subtasks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-top: var(--space-20);
+}
+
+.column-btns {
     margin-top: var(--space-20);
 }
 

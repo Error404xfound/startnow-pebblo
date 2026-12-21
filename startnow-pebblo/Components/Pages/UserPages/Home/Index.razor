@@ -44,7 +44,7 @@
             <div class="tasks">
                 @foreach (var task in tasks)
                 {
-                    <TaskItemCard Item="task" OnClick="() => OpenEditTaskItemSheet(task)"></TaskItemCard>
+                    <TaskItemCard Item="task" Subtasks="GetSubtasksOfTask(task)" OnClick="() => OpenEditTaskItemSheet(task)"></TaskItemCard>
                 }
             </div>
 
@@ -55,13 +55,19 @@
             <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
             <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen"
                                Item="selectedTask"
+                               Subtasks="GetSubtasksOfTask(selectedTask)"
                                ReminderTime="selectedTaskReminder"
                                OnRename="RenameTaskAsync"
+                               OnRenameSubtask="RenameSubtaskAsync"
                                OnSetPriority="SetPriorityAsync"
                                OnSetDeadline="SetTaskDeadlineAsync"
                                OnSetEstimatedTime="SetEstimatedTimeAsync"
                                OnSetReminder="SetTaskReminderAsync"
-                               OnDelete="DeleteTaskAsync"></EditTaskItemSheet>
+                               OnAddSubtask="AddSubtaskAsync"
+                               OnDelete="DeleteTaskAsync"
+                               OnDeleteSubtask="DeleteSubtaskAsync"
+                               OnMoveSubtaskUp="MoveSubtaskUp"
+                               OnMoveSubtaskDown="MoveSubtaskDown"></EditTaskItemSheet>
 
         </section>
 
@@ -77,6 +83,7 @@
     private List<TaskList> taskLists = new();
     private TaskList? selectedList;
     private List<TaskItem> tasks = new();
+    private List<Subtask> subtasks = new();
     private string? userId;
     private string displayName;
     private bool isDataLoaded;
@@ -131,14 +138,40 @@
             .ToListAsync();
     }
 
+    private List<Subtask> GetSubtasksOfTask(TaskItem task)
+    {
+        if (task == null)
+        {
+            return new List<Subtask>();    
+        }
+        else
+        {
+            return subtasks.Where(s => s.TaskItemId == task.Id).ToList();    
+        }
+    }
+
+
+    private async Task LoadSubtaskAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+
+        subtasks = await context.Subtask
+            .AsNoTracking()
+            .Where(s => s.TaskItem.TaskList.UserId == userId && s.TaskItem.TaskListId == selectedList!.Id)
+            .OrderBy(s => s.OrderNo)
+            .ToListAsync();
+    }
+
     private async Task SelectListAsync(TaskList? list)
     {
         selectedList = list;
         tasks = new();
+        subtasks = new();
 
         if (selectedList != null)
         {
             await LoadTaskAsync();
+            await LoadSubtaskAsync();
         }
     }
 
@@ -156,6 +189,24 @@
         await context.SaveChangesAsync();
 
         await LoadTaskAsync();
+    }
+
+    private async Task AddSubtaskAsync(Subtask newSubtask)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var task = await context.TaskItem.FirstAsync(t => t.Id == selectedTask!.Id && t.TaskList.UserId == userId);
+
+        newSubtask.TaskItemId = task.Id;
+        newSubtask.OrderNo = subtasks.Where(s => s.TaskItemId == task.Id).Select(s => s.OrderNo).DefaultIfEmpty(0).Max() + 1;
+        newSubtask.CreatedBy = userId;
+        newSubtask.UpdatedBy = userId;
+        newSubtask.DateCreated = DateTime.Now;
+        newSubtask.DateUpdated = DateTime.Now;
+
+        context.Add(newSubtask);
+        await context.SaveChangesAsync();
+
+        await LoadSubtaskAsync();
     }
 
     private async Task AddListAsync(TaskList newList)
@@ -222,6 +273,20 @@
 
         await context.SaveChangesAsync();
         await LoadTaskAsync();
+    }
+
+    private async Task RenameSubtaskAsync(Subtask editedSubtask)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var subtask = await context.Subtask.FirstAsync(s => s.Id == editedSubtask!.Id && s.TaskItem.TaskList.UserId == userId);
+
+        subtask.Title = editedSubtask.Title;
+        subtask.UpdatedBy = userId;
+        subtask.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadSubtaskAsync();
+
     }
 
     private async Task SetPriorityAsync(PriorityType? priority)
@@ -321,6 +386,17 @@
         await LoadTaskAsync();
     }
 
+    private async Task DeleteSubtaskAsync(int Id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var subtask = await context.Subtask.FirstAsync(s => s.Id == Id && s.TaskItem.TaskList.UserId == userId);
+
+        context.Remove(subtask);
+        await context.SaveChangesAsync();
+
+        await LoadSubtaskAsync();
+    }
+
     private async Task OpenEditTaskItemSheet(TaskItem task)
     {
         selectedTask = task;
@@ -332,5 +408,55 @@
             .FirstOrDefaultAsync();
 
         editTaskItemSheetOpen = true;
+    }
+
+    private async Task MoveSubtaskUp(int Id)
+    {
+        await SwapSubtaskPosition(Id, true);    
+    }
+
+    private async Task MoveSubtaskDown(int Id)
+    {
+        await SwapSubtaskPosition(Id, false);
+    }
+
+    private async Task SwapSubtaskPosition(int Id, bool isMoveUp)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var subtaskToMove = await context.Subtask.FirstAsync(s => s.Id == Id && s.TaskItem.TaskList.UserId == userId);
+
+        Subtask? neighbour;
+
+        if (isMoveUp)
+        {
+            neighbour = await context.Subtask
+                .Where(s => s.TaskItemId == subtaskToMove.TaskItemId && s.OrderNo < subtaskToMove.OrderNo)
+                .OrderByDescending(s => s.OrderNo)
+                .FirstOrDefaultAsync();
+        }
+        else
+        {
+            neighbour = await context.Subtask
+                .Where(s => s.TaskItemId == subtaskToMove.TaskItemId && s.OrderNo > subtaskToMove.OrderNo)
+                .OrderBy(s => s.OrderNo)
+                .FirstOrDefaultAsync();
+        }
+
+        if (neighbour == null)
+        {
+            return;    
+        }
+
+        int currentOrderNo = subtaskToMove.OrderNo;
+        subtaskToMove.OrderNo = neighbour.OrderNo;
+        neighbour.OrderNo = currentOrderNo;
+
+        subtaskToMove.UpdatedBy = userId;
+        subtaskToMove.DateUpdated = DateTime.Now;
+        neighbour.UpdatedBy = userId;
+        neighbour.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadSubtaskAsync();
     }
 }

@@ -255,10 +255,21 @@ h1:focus {
     font-size: 2rem;
 }
 
-.list-btns {
+.column-btns {
     display: flex;
     flex-direction: column;
     gap: var(--space-16);
+}
+
+.column-btns-small {
+    gap: var(--space-12);
+}
+
+.row-icon-btns {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-12);
+    flex-shrink: 0;
 }
 
 .list-tabs {
@@ -370,6 +381,26 @@ h1:focus {
         outline: none;
     }
 
+.subtask-input {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    font-weight: 500;
+    font-family: var(--font-body);
+    width: 100%;
+    overflow-x: auto;
+    color: var(--color-primary-text);
+    line-height: 1.5rem;
+}
+
+    .subtask-input::placeholder {
+        color: var(--color-secondary-text);
+    }
+
+   .subtask-input:focus {
+        outline: none;
+    }
+
 textarea.form-control {
     padding: var(--space-12) var(--space-20);
     border-radius: var(--radius-md);
@@ -388,12 +419,21 @@ textarea.form-control {
     opacity: 0.72;
 }
 
-.card-notif,
+.card-subtask,
 .card-task {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: var(--space-12);
+}
+
+.subtask-content,
+.task-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-8);
 }
 
 .notif-text,
@@ -403,6 +443,7 @@ textarea.form-control {
     gap: var(--space-8);
 }
 
+.subtask-title,
 .notif-title,
 .task-title {
     overflow-wrap: anywhere;
@@ -446,7 +487,7 @@ textarea.form-control {
 
 .popover-anchor {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
 }
 
 .chip {

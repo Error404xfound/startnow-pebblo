@@ -1,4 +1,4 @@
-﻿<div class="card card-notif @(Item.IsRead ? "card-done" : "")" @onclick="OnClick">
+﻿<div class="card @(Item.IsRead ? "card-done" : "")" @onclick="OnClick">
     <div class="notif-text">
         <p class="notif-title">@Item.Title</p>
         <p class="notif-label @GetOverdueClass()">

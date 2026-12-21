@@ -1,5 +1,5 @@
 /* CSS for OptionsTaskListSheet component */
-.list-btns {
+.column-btns {
     margin-top: var(--space-16);
 }
 
@@ -8,7 +8,7 @@
 }
 
 @media (min-width:641px) {
-    .list-btns {
+    .column-btns {
         margin-top: 0;
     }  
 }
