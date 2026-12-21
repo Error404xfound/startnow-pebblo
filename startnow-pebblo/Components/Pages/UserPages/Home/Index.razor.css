@@ -3,7 +3,12 @@
     margin-top: var(--space-32);
 }
 
-.tasks {
+.completed-tasks-section {
+    margin-top: var(--space-28);
+}
+
+.completed-tasks,
+.incomplete-tasks {
     display: flex;
     flex-direction: column;
     gap: var(--space-16);
