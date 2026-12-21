@@ -27,7 +27,7 @@
     min-width: 0;
 }
 
-.task-done .sheet-input {
+.task-done ::deep .sheet-input {
     text-decoration: line-through;
 }
 
