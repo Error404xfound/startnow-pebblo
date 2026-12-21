@@ -15,6 +15,15 @@
     white-space: nowrap;
 }
 
-    .row-icon-btns ::deep .icon-btn i {
-        font-size: 1.75rem;
-    }
+.row-icon-btns ::deep .icon-btn i {
+    font-size: 1.75rem;
+}
+
+.section-heading-small .section-heading {
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+}
+
+.section-heading-small .row-icon-btns ::deep .icon-btn i {
+    font-size: 1.5rem;
+}
