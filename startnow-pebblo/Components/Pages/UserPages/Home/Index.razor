@@ -67,7 +67,8 @@
                                OnDelete="DeleteTaskAsync"
                                OnDeleteSubtask="DeleteSubtaskAsync"
                                OnMoveSubtaskUp="MoveSubtaskUp"
-                               OnMoveSubtaskDown="MoveSubtaskDown"></EditTaskItemSheet>
+                               OnMoveSubtaskDown="MoveSubtaskDown"
+                               OnToggleCompleteSubtask="ToggleCompleteSubtask"></EditTaskItemSheet>
 
         </section>
 
@@ -455,6 +456,29 @@
         subtaskToMove.DateUpdated = DateTime.Now;
         neighbour.UpdatedBy = userId;
         neighbour.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadSubtaskAsync();
+    }
+
+    private async Task ToggleCompleteSubtask(int Id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var subtask = await context.Subtask.FirstAsync(s => s.Id == Id && s.TaskItem.TaskList.UserId == userId);
+
+        if (subtask.IsCompleted)
+        {
+            subtask.IsCompleted = false;
+            //TODO: Reverse coin transaction amount
+        }
+        else
+        {
+            subtask.IsCompleted = true;
+            //TODO: Add coin transaction amount
+        }
+
+        subtask.UpdatedBy = userId;
+        subtask.DateUpdated = DateTime.Now;
 
         await context.SaveChangesAsync();
         await LoadSubtaskAsync();

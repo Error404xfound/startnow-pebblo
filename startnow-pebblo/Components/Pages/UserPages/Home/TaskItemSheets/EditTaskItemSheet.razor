@@ -75,6 +75,7 @@
                         {
                             <SubtaskCard Item="subtask"
                                          OnRename="(string title) => RenameSubtaskAsync(subtask,title)"
+                                         OnToggleComplete="() => OnToggleCompleteSubtask.InvokeAsync(subtask.Id)"
                                          OnDelete="() => OnDeleteSubtask.InvokeAsync(subtask.Id)"
                                          OnMoveUp="() => OnMoveSubtaskUp.InvokeAsync(subtask.Id)"
                                          OnMoveDown="() => OnMoveSubtaskDown.InvokeAsync(subtask.Id)"></SubtaskCard>
@@ -132,6 +133,7 @@
     [Parameter] public EventCallback<int> OnDeleteSubtask { get; set; }
     [Parameter] public EventCallback<int> OnMoveSubtaskUp { get; set; }
     [Parameter] public EventCallback<int> OnMoveSubtaskDown { get; set; }
+    [Parameter] public EventCallback<int> OnToggleCompleteSubtask { get; set; }
 
 
     private BottomSheet sheet;
@@ -187,7 +189,7 @@
     private async Task RenameSubtaskAsync(Subtask subtask, string title)
     {
         await OnRenameSubtask.InvokeAsync(new Subtask { Id = subtask.Id, Title = title}); // needed as eventcallback can only return one value at a time
-}       
+    }       
 
     private async Task DeleteAsync()
     {
@@ -250,7 +252,7 @@
         {
             return "chip-task-meta-inactive";    
         }
-        
+
         if (isDeadline && value is DateTime date && date < DateTime.Today) // value is DateTime date is needed as this methods is reused for data that may or may not be DateTime
         {
             return "overdue";
