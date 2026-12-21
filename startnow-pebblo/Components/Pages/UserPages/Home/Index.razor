@@ -44,7 +44,10 @@
             <div class="tasks">
                 @foreach (var task in tasks)
                 {
-                    <TaskItemCard Item="task" Subtasks="GetSubtasksOfTask(task)" OnClick="() => OpenEditTaskItemSheet(task)"></TaskItemCard>
+                    <TaskItemCard Item="task" 
+                    Subtasks="GetSubtasksOfTask(task)" 
+                    OnClick="() => OpenEditTaskItemSheet(task)"
+                    OnToggleComplete="() => ToggleCompleteTask(task.Id)"></TaskItemCard>
                 }
             </div>
 
@@ -68,7 +71,8 @@
                                OnDeleteSubtask="DeleteSubtaskAsync"
                                OnMoveSubtaskUp="MoveSubtaskUp"
                                OnMoveSubtaskDown="MoveSubtaskDown"
-                               OnToggleCompleteSubtask="ToggleCompleteSubtask"></EditTaskItemSheet>
+                               OnToggleCompleteSubtask="ToggleCompleteSubtask"
+                               OnToggleCompleteTask="ToggleCompleteTask"></EditTaskItemSheet>
 
         </section>
 
@@ -466,19 +470,32 @@
         using var context = DbFactory.CreateDbContext();
         var subtask = await context.Subtask.FirstAsync(s => s.Id == Id && s.TaskItem.TaskList.UserId == userId);
 
-        if (subtask.IsCompleted)
+        subtask.IsCompleted = !subtask.IsCompleted;
+        subtask.UpdatedBy = userId;
+        subtask.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadSubtaskAsync();
+    }
+
+    private async Task ToggleCompleteTask(int Id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var task = await context.TaskItem.FirstAsync(t => t.Id == Id && t.TaskList.UserId == userId);
+
+        if (task.IsCompleted)
         {
-            subtask.IsCompleted = false;
-            //TODO: Reverse coin transaction amount
+            task.IsCompleted = false;
+            //TODO: Reverse coin transaction amount     
         }
         else
         {
-            subtask.IsCompleted = true;
+            task.IsCompleted = true;
             //TODO: Add coin transaction amount
         }
 
-        subtask.UpdatedBy = userId;
-        subtask.DateUpdated = DateTime.Now;
+        task.UpdatedBy = userId;
+        task.DateUpdated = DateTime.Now;
 
         await context.SaveChangesAsync();
         await LoadSubtaskAsync();

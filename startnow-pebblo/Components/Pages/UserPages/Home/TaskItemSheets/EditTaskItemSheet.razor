@@ -1,6 +1,6 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
         <div class="task-header">
-            <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task">
+            <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task" @onclick="ToggleCompleteTask">
                 <i class="ph-duotone ph-circle" aria-hidden="true"></i>
             </button>
 
@@ -134,6 +134,7 @@
     [Parameter] public EventCallback<int> OnMoveSubtaskUp { get; set; }
     [Parameter] public EventCallback<int> OnMoveSubtaskDown { get; set; }
     [Parameter] public EventCallback<int> OnToggleCompleteSubtask { get; set; }
+    [Parameter] public EventCallback<int> OnToggleCompleteTask { get; set; }
 
 
     private BottomSheet sheet;
@@ -152,7 +153,7 @@
     {
         if (Open && !wasOpen)
         {
-            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title, Priority = Item.Priority, Deadline = Item.Deadline, EstimatedTime = Item.EstimatedTime};
+            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title, Priority = Item.Priority, Deadline = Item.Deadline, EstimatedTime = Item.EstimatedTime, IsCompleted = Item.IsCompleted };
             reminderTime = ReminderTime;
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
@@ -296,5 +297,11 @@
         {
             await SaveNewSubtaskAsync();
         }
+    }
+
+    private async Task ToggleCompleteTask()
+    {
+        editingTask.IsCompleted = !editingTask.IsCompleted;
+        await OnToggleCompleteTask.InvokeAsync(editingTask.Id);   
     }
 }
