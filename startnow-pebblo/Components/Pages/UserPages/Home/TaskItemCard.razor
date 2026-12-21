@@ -39,7 +39,7 @@
         {
             <div class="task-progress">
                 <div class="progress-track">
-                    <div class="progress-fill" style="width: 0%"></div>
+                    <div class="progress-fill" style="width: @GetProgressPercent()%"></div>
                 </div>
                 <p class="task-label progress-label">
                     <i class="ph-duotone ph-tree-view" aria-hidden="true"></i>
@@ -53,10 +53,28 @@
 @code {
     [Parameter, EditorRequired] public TaskItem Item { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public List<Subtask> Subtasks { get; set; }
 
     private int completedSubtaskCount { get; set; }
     private int totalSubtaskCount { get; set; }
 
+    protected override void OnParametersSet()
+    {
+        totalSubtaskCount = Subtasks.Count;
+        completedSubtaskCount = Subtasks.Count(s => s.IsCompleted == true);
+    }
+
+    private int GetProgressPercent()
+    {
+        if (totalSubtaskCount == 0)
+        {
+            return 0;
+        }
+        else
+        {
+            return completedSubtaskCount * 100 / totalSubtaskCount; // times 100 is needed first or else it will round down to zero due to int return value
+        }
+    }
 
     private string GetPriorityClass()
     {

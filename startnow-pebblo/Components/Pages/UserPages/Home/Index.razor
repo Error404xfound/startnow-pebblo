@@ -44,7 +44,7 @@
             <div class="tasks">
                 @foreach (var task in tasks)
                 {
-                    <TaskItemCard Item="task" OnClick="() => OpenEditTaskItemSheet(task)"></TaskItemCard>
+                    <TaskItemCard Item="task" Subtasks="GetSubtasksOfTask(task)" OnClick="() => OpenEditTaskItemSheet(task)"></TaskItemCard>
                 }
             </div>
 
