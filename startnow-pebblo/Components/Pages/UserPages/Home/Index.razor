@@ -65,7 +65,9 @@
                                OnSetReminder="SetTaskReminderAsync"
                                OnAddSubtask="AddSubtaskAsync"
                                OnDelete="DeleteTaskAsync"
-                               OnDeleteSubtask="DeleteSubtaskAsync"></EditTaskItemSheet>
+                               OnDeleteSubtask="DeleteSubtaskAsync"
+                               OnMoveSubtaskUp="MoveSubtaskUp"
+                               OnMoveSubtaskDown="MoveSubtaskDown"></EditTaskItemSheet>
 
         </section>
 
@@ -406,5 +408,55 @@
             .FirstOrDefaultAsync();
 
         editTaskItemSheetOpen = true;
+    }
+
+    private async Task MoveSubtaskUp(int Id)
+    {
+        await SwapSubtaskPosition(Id, true);    
+    }
+
+    private async Task MoveSubtaskDown(int Id)
+    {
+        await SwapSubtaskPosition(Id, false);
+    }
+
+    private async Task SwapSubtaskPosition(int Id, bool isMoveUp)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var subtaskToMove = await context.Subtask.FirstAsync(s => s.Id == Id && s.TaskItem.TaskList.UserId == userId);
+
+        Subtask? neighbour;
+
+        if (isMoveUp)
+        {
+            neighbour = await context.Subtask
+                .Where(s => s.TaskItemId == subtaskToMove.TaskItemId && s.OrderNo < subtaskToMove.OrderNo)
+                .OrderByDescending(s => s.OrderNo)
+                .FirstOrDefaultAsync();
+        }
+        else
+        {
+            neighbour = await context.Subtask
+                .Where(s => s.TaskItemId == subtaskToMove.TaskItemId && s.OrderNo > subtaskToMove.OrderNo)
+                .OrderBy(s => s.OrderNo)
+                .FirstOrDefaultAsync();
+        }
+
+        if (neighbour == null)
+        {
+            return;    
+        }
+
+        int currentOrderNo = subtaskToMove.OrderNo;
+        subtaskToMove.OrderNo = neighbour.OrderNo;
+        neighbour.OrderNo = currentOrderNo;
+
+        subtaskToMove.UpdatedBy = userId;
+        subtaskToMove.DateUpdated = DateTime.Now;
+        neighbour.UpdatedBy = userId;
+        neighbour.DateUpdated = DateTime.Now;
+
+        await context.SaveChangesAsync();
+        await LoadSubtaskAsync();
     }
 }

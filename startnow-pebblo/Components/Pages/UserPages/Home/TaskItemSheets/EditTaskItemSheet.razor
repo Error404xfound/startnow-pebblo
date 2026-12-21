@@ -67,45 +67,50 @@
                     <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
                 </button>
             </div>
-            @if (Subtasks.Count > 0 || addingSubtask)
-            {
-                <div class="subtasks">
-                    @foreach (var subtask in Subtasks)
-                    {
-                        <SubtaskCard Item="subtask" 
-                            OnRename="(string title) => RenameSubtaskAsync(subtask,title)"
-                            OnDelete="() => OnDeleteSubtask.InvokeAsync(subtask.Id)"></SubtaskCard>
-                    }
-
-                    @if (addingSubtask) {
-                        <div class="card card-subtask">
-                            <div class="subtask-title-field">
-                                <EditForm EditContext="newSubtaskContext" OnValidSubmit="SaveNewSubtaskAsync">
-                                    <DataAnnotationsValidator />
-                                    <InputText class="subtask-input" @bind-Value="newSubtask.Title" @onblur="SaveNewSubtaskOnBlurAsync" autofocus placeholder="e.g. Open your laptop" aria-label="New subtask title" maxlength="100" enterkeyhint="done" />
-                                    <ValidationMessage For="() => newSubtask.Title" />
-                                </EditForm>
-                            </div>
-                        </div>
-                    }
-                </div>
-            }
-            <div class="column-btns">
-                @if (Subtasks.Count <= 0)
+            <div class="subtasks-main">
+                @if (Subtasks.Count > 0 || addingSubtask)
                 {
-                    <button type="button" class="btn btn-wide btn-primary">
-                        <i class="ph-duotone ph-magic-wand" aria-hidden="true"></i>
-                        <span>Quick breakdown</span>
-                    </button>
-                    <button type="button" class="btn btn-wide btn-outline-primary">
-                        <i class="ph-duotone ph-paperclip" aria-hidden="true"></i>
-                        <span>Tailored breakdown</span>
-                    </button>
+                    <div class="subtasks">
+                        @foreach (var subtask in Subtasks)
+                        {
+                            <SubtaskCard Item="subtask"
+                                         OnRename="(string title) => RenameSubtaskAsync(subtask,title)"
+                                         OnDelete="() => OnDeleteSubtask.InvokeAsync(subtask.Id)"
+                                         OnMoveUp="() => OnMoveSubtaskUp.InvokeAsync(subtask.Id)"
+                                         OnMoveDown="() => OnMoveSubtaskDown.InvokeAsync(subtask.Id)"></SubtaskCard>
+                        }
+
+                        @if (addingSubtask)
+                        {
+                            <div class="card card-subtask">
+                                <div class="subtask-title-field">
+                                    <EditForm EditContext="newSubtaskContext" OnValidSubmit="SaveNewSubtaskAsync">
+                                        <DataAnnotationsValidator />
+                                        <InputText class="subtask-input" @bind-Value="newSubtask.Title" @onblur="SaveNewSubtaskOnBlurAsync" autofocus placeholder="e.g. Open your laptop" aria-label="New subtask title" maxlength="100" enterkeyhint="done" />
+                                        <ValidationMessage For="() => newSubtask.Title" />
+                                    </EditForm>
+                                </div>
+                            </div>
+                        }
+                    </div>
                 }
-                <button type="button" class="btn btn-wide btn-secondary" @onclick="StartAddingSubtask">
-                    <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
-                    <span>Add subtask</span>
-                </button>
+                <div class="column-btns">
+                    @if (Subtasks.Count <= 0)
+                    {
+                        <button type="button" class="btn btn-wide btn-primary">
+                            <i class="ph-duotone ph-magic-wand" aria-hidden="true"></i>
+                            <span>Quick breakdown</span>
+                        </button>
+                        <button type="button" class="btn btn-wide btn-outline-primary">
+                            <i class="ph-duotone ph-paperclip" aria-hidden="true"></i>
+                            <span>Tailored breakdown</span>
+                        </button>
+                    }
+                    <button type="button" class="btn btn-wide btn-secondary" @onclick="StartAddingSubtask">
+                        <i class="ph-duotone ph-plus-circle" aria-hidden="true"></i>
+                        <span>Add subtask</span>
+                    </button>
+                </div>
             </div>
         </section>
 </BottomSheet>
@@ -125,6 +130,8 @@
     [Parameter] public EventCallback<Subtask> OnAddSubtask { get; set; }
     [Parameter] public EventCallback<Subtask> OnRenameSubtask { get; set; }
     [Parameter] public EventCallback<int> OnDeleteSubtask { get; set; }
+    [Parameter] public EventCallback<int> OnMoveSubtaskUp { get; set; }
+    [Parameter] public EventCallback<int> OnMoveSubtaskDown { get; set; }
 
 
     private BottomSheet sheet;
