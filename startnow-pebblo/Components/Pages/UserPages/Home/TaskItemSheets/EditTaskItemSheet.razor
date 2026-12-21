@@ -1,13 +1,4 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
-    @if (currentView != SheetView.Main)
-    {
-        <button type="button" class="icon-btn sheet-back" aria-label="Back" @onclick="() => currentView = SheetView.Main">
-            <i class="ph-duotone ph-arrow-u-up-left" aria-hidden="true"></i>
-        </button>
-    }
-
-    @if (currentView == SheetView.Main)
-    {
         <div class="task-header">
             <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task">
                 <i class="ph-duotone ph-circle" aria-hidden="true"></i>
@@ -91,12 +82,7 @@
                 </button>
             </div>
         </section>
-    }
-    else if (currentView == SheetView.Subtask)
-    {
-        //TODO for subtask sheet
-    }
-    </BottomSheet>
+</BottomSheet>
 
 @code {
     [Parameter] public bool Open { get; set; }
@@ -117,7 +103,6 @@
     private string savedTitle = "";
     private bool wasOpen;
     private bool deleting;
-    private SheetView currentView;
     private bool optionsOpen;
 
     protected override void OnParametersSet()
@@ -128,7 +113,6 @@
             reminderTime = ReminderTime;
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
-            currentView = SheetView.Main;
         }
         wasOpen = Open;
     }
@@ -226,11 +210,5 @@
         }
 
         return "";    
-    }
-
-    private enum SheetView
-    {
-        Main,
-        Subtask
     }
 }
