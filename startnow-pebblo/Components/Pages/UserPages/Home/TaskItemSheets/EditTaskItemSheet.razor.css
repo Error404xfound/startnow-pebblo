@@ -63,6 +63,12 @@
     gap: var(--space-8);
 }
 
+.subtasks-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+
 .subtasks {
     display: flex;
     flex-direction: column;
