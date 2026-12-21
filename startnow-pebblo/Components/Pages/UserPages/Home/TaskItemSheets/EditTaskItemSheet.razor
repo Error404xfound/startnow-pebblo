@@ -303,7 +303,8 @@
     private async Task ToggleCompleteTask()
     {
         editingTask.IsCompleted = !editingTask.IsCompleted;
-        await OnToggleCompleteTask.InvokeAsync(editingTask.Id);   
+        await OnToggleCompleteTask.InvokeAsync(editingTask.Id);
+        await sheet.Close();
     }
 
     private string GetCheckClass()
