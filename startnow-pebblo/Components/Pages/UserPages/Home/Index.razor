@@ -55,6 +55,7 @@
             <AddTaskItemSheet @bind-Open="addTaskItemSheetOpen" OnSave="AddTaskItemAsync"></AddTaskItemSheet>
             <EditTaskItemSheet @bind-Open="editTaskItemSheetOpen"
                                Item="selectedTask"
+                               Subtasks="GetSubtasksOfTask(selectedTask)"
                                ReminderTime="selectedTaskReminder"
                                OnRename="RenameTaskAsync"
                                OnSetPriority="SetPriorityAsync"
@@ -131,6 +132,19 @@
             .OrderBy(t => t.DateCreated)
             .ToListAsync();
     }
+
+    private List<Subtask> GetSubtasksOfTask(TaskItem task)
+    {
+        if (task == null)
+        {
+            return new List<Subtask>();    
+        }
+        else
+        {
+            return subtasks.Where(s => s.TaskItemId == task.Id).ToList();    
+        }
+    }
+
 
     private async Task LoadSubtaskAsync()
     {
