@@ -467,7 +467,7 @@ textarea.form-control {
 
 .popover-anchor {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
 }
 
 .chip {
