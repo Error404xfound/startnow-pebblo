@@ -120,7 +120,7 @@
     [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
     [Parameter] public EventCallback<DateTime?> OnSetReminder { get; set; }
     [Parameter] public DateTime? ReminderTime { get; set; } 
-    [Parameter] public EventCallback<string> OnAddSubtask { get; set; }
+    [Parameter] public EventCallback<Subtask> OnAddSubtask { get; set; }
 
 
     private BottomSheet sheet;
@@ -258,7 +258,7 @@
         }
 
         addingSubtask = false;
-        await OnAddSubtask.InvokeAsync(newSubtask.Title);
+        await OnAddSubtask.InvokeAsync(newSubtask);
     }
 
     private async Task SaveNewSubtaskOnBlurAsync()
