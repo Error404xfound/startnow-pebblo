@@ -27,6 +27,10 @@
     min-width: 0;
 }
 
+.task-done .sheet-input {
+    text-decoration: line-through;
+}
+
 .task-title-row .icon-btn {
     display: flex;
     align-items: center;

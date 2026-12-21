@@ -1,12 +1,12 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
         <div class="task-header">
-            <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task" @onclick="ToggleCompleteTask">
-                <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+            <button type="button" class="icon-btn @GetCheckClass() icon-btn-large" aria-label="Complete task" @onclick="ToggleCompleteTask">
+                <i class="@GetIconClass()" aria-hidden="true"></i>
             </button>
 
             <div class="task-header-content">
                 <div class="task-title-row">
-                    <div class="task-title-field">
+                    <div class="task-title-field  @GetDoneClass()">
                         <EditForm EditContext="editContext" OnValidSubmit="SubmitAsync">
                             <DataAnnotationsValidator />
                             <InputText class="sheet-input" @bind-Value="editingTask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Task title" maxlength="100" enterkeyhint="done" />
@@ -304,5 +304,20 @@
     {
         editingTask.IsCompleted = !editingTask.IsCompleted;
         await OnToggleCompleteTask.InvokeAsync(editingTask.Id);   
+    }
+
+    private string GetCheckClass()
+    {
+        return editingTask.IsCompleted ? "icon-btn-checked" : "icon-btn-unchecked";
+    }
+
+    private string GetIconClass()
+    {
+        return editingTask.IsCompleted ? "ph-fill ph-check-circle" : "ph-duotone ph-circle";
+    }
+
+    private string GetDoneClass()
+    {
+        return editingTask.IsCompleted ? "task-done" : "";
     }
 }
