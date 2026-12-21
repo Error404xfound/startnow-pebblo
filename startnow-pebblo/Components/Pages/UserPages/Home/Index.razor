@@ -64,7 +64,8 @@
                                OnSetEstimatedTime="SetEstimatedTimeAsync"
                                OnSetReminder="SetTaskReminderAsync"
                                OnAddSubtask="AddSubtaskAsync"
-                               OnDelete="DeleteTaskAsync"></EditTaskItemSheet>
+                               OnDelete="DeleteTaskAsync"
+                               OnDeleteSubtask="DeleteSubtaskAsync"></EditTaskItemSheet>
 
         </section>
 
@@ -381,6 +382,17 @@
         await context.SaveChangesAsync();
 
         await LoadTaskAsync();
+    }
+
+    private async Task DeleteSubtaskAsync(int Id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var subtask = await context.Subtask.FirstAsync(s => s.Id == Id && s.TaskItem.TaskList.UserId == userId);
+
+        context.Remove(subtask);
+        await context.SaveChangesAsync();
+
+        await LoadSubtaskAsync();
     }
 
     private async Task OpenEditTaskItemSheet(TaskItem task)

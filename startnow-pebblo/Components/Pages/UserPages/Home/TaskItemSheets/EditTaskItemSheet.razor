@@ -72,7 +72,9 @@
                 <div class="subtasks">
                     @foreach (var subtask in Subtasks)
                     {
-                        <SubtaskCard Item="subtask" OnRename="(string title) => RenameSubtaskAsync(subtask,title)"></SubtaskCard>
+                        <SubtaskCard Item="subtask" 
+                            OnRename="(string title) => RenameSubtaskAsync(subtask,title)"
+                            OnDelete="() => OnDeleteSubtask.InvokeAsync(subtask.Id)"></SubtaskCard>
                     }
 
                     @if (addingSubtask) {
@@ -109,19 +111,20 @@
 </BottomSheet>
 
 @code {
-        [Parameter] public bool Open { get; set; }
-        [Parameter] public EventCallback<bool> OpenChanged { get; set; }
-        [Parameter] public TaskItem Item { get; set; }
-        [Parameter] public List<Subtask> Subtasks { get; set; } = new();
-        [Parameter] public EventCallback<string> OnRename { get; set; }
-        [Parameter] public EventCallback OnDelete { get; set; }
-        [Parameter] public EventCallback<PriorityType?> OnSetPriority { get; set; }
-        [Parameter] public EventCallback<DateTime?> OnSetDeadline { get; set; }
-        [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
-        [Parameter] public EventCallback<DateTime?> OnSetReminder { get; set; }
-        [Parameter] public DateTime? ReminderTime { get; set; } 
-        [Parameter] public EventCallback<Subtask> OnAddSubtask { get; set; }
-        [Parameter] public EventCallback<Subtask> OnRenameSubtask { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public TaskItem Item { get; set; }
+    [Parameter] public List<Subtask> Subtasks { get; set; } = new();
+    [Parameter] public EventCallback<string> OnRename { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback<PriorityType?> OnSetPriority { get; set; }
+    [Parameter] public EventCallback<DateTime?> OnSetDeadline { get; set; }
+    [Parameter] public EventCallback<int?> OnSetEstimatedTime { get; set; }
+    [Parameter] public EventCallback<DateTime?> OnSetReminder { get; set; }
+    [Parameter] public DateTime? ReminderTime { get; set; } 
+    [Parameter] public EventCallback<Subtask> OnAddSubtask { get; set; }
+    [Parameter] public EventCallback<Subtask> OnRenameSubtask { get; set; }
+    [Parameter] public EventCallback<int> OnDeleteSubtask { get; set; }
 
 
     private BottomSheet sheet;
