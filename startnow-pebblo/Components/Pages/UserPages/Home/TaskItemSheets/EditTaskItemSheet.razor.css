@@ -27,6 +27,10 @@
     min-width: 0;
 }
 
+.task-done ::deep .sheet-input {
+    text-decoration: line-through;
+}
+
 .task-title-row .icon-btn {
     display: flex;
     align-items: center;

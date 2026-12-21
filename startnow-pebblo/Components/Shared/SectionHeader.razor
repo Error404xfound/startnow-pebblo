@@ -1,4 +1,4 @@
-﻿<div class="section-header">
+﻿<div class="section-header @ClassModifier">
     <h2 class="section-heading">@Title</h2>
     @if (Actions != null)
     {
@@ -11,4 +11,5 @@
 @code {
     [Parameter, EditorRequired] public string Title { get; set; }
     [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public string? ClassModifier { get; set; }
 }

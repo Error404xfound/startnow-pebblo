@@ -1,12 +1,12 @@
 ﻿<BottomSheet @ref="sheet" Open="Open" OpenChanged="OpenChanged" Title="Edit task">
         <div class="task-header">
-            <button type="button" class="icon-btn icon-btn-unchecked icon-btn-large" aria-label="Complete task">
-                <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+            <button type="button" class="icon-btn @GetCheckClass() icon-btn-large" aria-label="Complete task" @onclick="ToggleCompleteTask">
+                <i class="@GetIconClass()" aria-hidden="true"></i>
             </button>
 
             <div class="task-header-content">
                 <div class="task-title-row">
-                    <div class="task-title-field">
+                    <div class="task-title-field  @GetDoneClass()">
                         <EditForm EditContext="editContext" OnValidSubmit="SubmitAsync">
                             <DataAnnotationsValidator />
                             <InputText class="sheet-input" @bind-Value="editingTask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Task title" maxlength="100" enterkeyhint="done" />
@@ -61,12 +61,13 @@
 
 
         <section class="subtask-section">
-            <div class="subtasks-header">
-                <h3 class="subtasks-title">Subtasks</h3>
-                <button type="button" class="icon-btn" aria-label="Collapse subtasks" aria-expanded="true">
-                    <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
-                </button>
-            </div>
+            <SectionHeader Title="Subtasks" ClassModifier="section-heading-small">
+                <Actions>
+                    <button type="button" class="icon-btn" aria-label="Collapse subtasks" aria-expanded="true">
+                        <i class="ph-duotone ph-caret-up" aria-hidden="true"></i>
+                    </button>
+                </Actions>
+            </SectionHeader>
             <div class="subtasks-main">
                 @if (Subtasks.Count > 0 || addingSubtask)
                 {
@@ -75,6 +76,7 @@
                         {
                             <SubtaskCard Item="subtask"
                                          OnRename="(string title) => RenameSubtaskAsync(subtask,title)"
+                                         OnToggleComplete="() => OnToggleCompleteSubtask.InvokeAsync(subtask.Id)"
                                          OnDelete="() => OnDeleteSubtask.InvokeAsync(subtask.Id)"
                                          OnMoveUp="() => OnMoveSubtaskUp.InvokeAsync(subtask.Id)"
                                          OnMoveDown="() => OnMoveSubtaskDown.InvokeAsync(subtask.Id)"></SubtaskCard>
@@ -132,6 +134,8 @@
     [Parameter] public EventCallback<int> OnDeleteSubtask { get; set; }
     [Parameter] public EventCallback<int> OnMoveSubtaskUp { get; set; }
     [Parameter] public EventCallback<int> OnMoveSubtaskDown { get; set; }
+    [Parameter] public EventCallback<int> OnToggleCompleteSubtask { get; set; }
+    [Parameter] public EventCallback<int> OnToggleCompleteTask { get; set; }
 
 
     private BottomSheet sheet;
@@ -150,7 +154,7 @@
     {
         if (Open && !wasOpen)
         {
-            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title, Priority = Item.Priority, Deadline = Item.Deadline, EstimatedTime = Item.EstimatedTime};
+            editingTask = new TaskItem { Id = Item.Id, Title = Item.Title, Priority = Item.Priority, Deadline = Item.Deadline, EstimatedTime = Item.EstimatedTime, IsCompleted = Item.IsCompleted };
             reminderTime = ReminderTime;
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
@@ -187,7 +191,7 @@
     private async Task RenameSubtaskAsync(Subtask subtask, string title)
     {
         await OnRenameSubtask.InvokeAsync(new Subtask { Id = subtask.Id, Title = title}); // needed as eventcallback can only return one value at a time
-}       
+    }       
 
     private async Task DeleteAsync()
     {
@@ -250,7 +254,7 @@
         {
             return "chip-task-meta-inactive";    
         }
-        
+
         if (isDeadline && value is DateTime date && date < DateTime.Today) // value is DateTime date is needed as this methods is reused for data that may or may not be DateTime
         {
             return "overdue";
@@ -294,5 +298,27 @@
         {
             await SaveNewSubtaskAsync();
         }
+    }
+
+    private async Task ToggleCompleteTask()
+    {
+        editingTask.IsCompleted = !editingTask.IsCompleted;
+        await OnToggleCompleteTask.InvokeAsync(editingTask.Id);
+        await sheet.Close();
+    }
+
+    private string GetCheckClass()
+    {
+        return editingTask.IsCompleted ? "icon-btn-checked" : "icon-btn-unchecked";
+    }
+
+    private string GetIconClass()
+    {
+        return editingTask.IsCompleted ? "ph-fill ph-check-circle" : "ph-duotone ph-circle";
+    }
+
+    private string GetDoneClass()
+    {
+        return editingTask.IsCompleted ? "task-done" : "";
     }
 }

@@ -419,6 +419,10 @@ textarea.form-control {
     opacity: 0.72;
 }
 
+    .card-done:has(.popover-content) {
+        opacity: 1;
+    }
+
 .card-subtask,
 .card-task {
     display: flex;
@@ -452,6 +456,7 @@ textarea.form-control {
     line-height: 1.5rem;
 }
 
+.card-done .subtask-input,
 .card-done .task-title {
     text-decoration: line-through;
 }

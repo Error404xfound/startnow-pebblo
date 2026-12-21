@@ -1,10 +1,10 @@
-﻿<div class="card card-subtask" @onclick="OnClick">
-    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete subtask" @onclick:stopPropagation="true">
-        <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+﻿<div class="card card-subtask @GetDoneClass()">
+    <button type="button" class="icon-btn @GetCheckClass()" aria-label="Complete subtask" @onclick="OnToggleComplete">
+        <i class="@GetIconClass()" aria-hidden="true"></i>
     </button>
 
     <div class="subtask-content">
-        <div class="subtask-title-field" @onclick:stopPropagation="true">
+        <div class="subtask-title-field">
             <EditForm EditContext="editContext" OnValidSubmit="SaveTitleAsync">
                 <DataAnnotationsValidator />
                 <InputText class="subtask-input" @bind-Value="editingSubtask.Title" @bind-Value:after="AutoSaveTitleAsync" aria-label="Subtask title" maxlength="100" enterkeyhint="done" />
@@ -12,7 +12,7 @@
             </EditForm>
         </div>
 
-        <div class="popover-anchor" @onclick:stopPropagation="true">
+        <div class="popover-anchor">
             <button type="button" class="icon-btn" aria-label="Subtask options" @onclick="() => optionsSubtaskOpen = true">
                 <i class="ph-duotone ph-dots-three-outline-vertical" aria-hidden="true"></i>
             </button>
@@ -39,7 +39,7 @@
 
 @code {
     [Parameter, EditorRequired] public Subtask Item { get; set; }
-    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public EventCallback OnToggleComplete { get; set; }
     [Parameter] public EventCallback<string> OnRename { get; set; }
     [Parameter] public EventCallback OnMoveUp { get; set; }
     [Parameter] public EventCallback OnMoveDown { get; set; }
@@ -95,5 +95,20 @@
     {
         optionsSubtaskOpen = false;
         await OnDelete.InvokeAsync();
+    }
+
+    private string GetDoneClass()
+    {
+        return Item.IsCompleted ? "card-done" : "";
+    }
+
+    private string GetCheckClass()
+    {
+        return Item.IsCompleted ? "icon-btn-checked": "icon-btn-unchecked";
+    }
+
+    private string GetIconClass()
+    {
+        return Item.IsCompleted ? "ph-fill ph-check-circle" : "ph-duotone ph-circle";
     }
 }

@@ -1,6 +1,6 @@
-﻿<div class="card card-task" @onclick="OnClick">
-    <button type="button" class="icon-btn icon-btn-unchecked" aria-label="Complete task" @onclick:stopPropagation="true">
-        <i class="ph-duotone ph-circle" aria-hidden="true"></i>
+﻿<div class="card card-task @GetDoneClass()" @onclick="OnClick">
+    <button type="button" class="icon-btn @GetCheckClass()" aria-label="Complete task" @onclick="OnToggleComplete" @onclick:stopPropagation="true">
+        <i class="@GetIconClass()" aria-hidden="true"></i>
     </button>
     <div class="task-main">
         <div class="task-content">
@@ -53,6 +53,7 @@
 @code {
     [Parameter, EditorRequired] public TaskItem Item { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public EventCallback OnToggleComplete { get; set; }
     [Parameter] public List<Subtask> Subtasks { get; set; }
 
     private int completedSubtaskCount { get; set; }
@@ -131,5 +132,20 @@
         }
 
         return hours + "hr " + minsText;
+    }
+
+    private string GetDoneClass()
+    {
+        return Item.IsCompleted ? "card-done" : "";
+    }
+
+    private string GetCheckClass()
+    {
+        return Item.IsCompleted ? "icon-btn-checked" : "icon-btn-unchecked";
+    }
+
+    private string GetIconClass()
+    {
+        return Item.IsCompleted ? "ph-fill ph-check-circle" : "ph-duotone ph-circle";
     }
 }
