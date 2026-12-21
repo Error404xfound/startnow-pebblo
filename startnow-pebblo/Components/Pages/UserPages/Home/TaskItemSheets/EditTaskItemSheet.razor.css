@@ -51,10 +51,6 @@
     scroll-padding-right: var(--space-20);
 }
 
-.sheet-back {
-    margin-bottom: var(--space-12);
-}
-
 .subtask-section {
     margin-top: var(--space-28);
 }
