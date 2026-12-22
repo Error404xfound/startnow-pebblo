@@ -251,8 +251,13 @@
 
     private async Task DeleteListAsync()
     {
+        if (taskLists.Count <= 1)
+        {
+            return;
+            //TODO: Add dialogue
+        }
+
         using var context = DbFactory.CreateDbContext();
-        //TODO: Add guard against deleting list if it is the last one in the future
         var list = await context.TaskList.FirstAsync(l => l.Id == selectedList!.Id && l.UserId == userId);
 
         context.Remove(list);
