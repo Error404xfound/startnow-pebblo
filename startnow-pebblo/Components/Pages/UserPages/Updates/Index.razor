@@ -75,7 +75,7 @@
 
         notifs = await context.UserNotification
             .AsNoTracking() // read only
-            .Where(n => n.TaskItem.TaskList.UserId == userId && n.NotifyTime <= DateTime.Now)
+            .Where(n => n.TaskItem.TaskList.UserId == userId && n.NotifyTime <= DateTime.Now && n.TaskItem.IsCompleted == false)
             .OrderBy(n => n.NotifyTime)
             .ToListAsync(); // return list
     }
