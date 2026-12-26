@@ -33,6 +33,12 @@ else
                 </div>
                 <div class="mb-3">
                     <span class="text-danger">*</span>
+                    <label for="duration" class="form-label">Duration (minutes):</label>
+                    <InputNumber id="duration" @bind-Value="DurationMinutes" class="form-control" aria-required="true" />
+                    <ValidationMessage For="() => DurationMinutes" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <span class="text-danger">*</span>
                     <label for="goaltime" class="form-label">Goal time (minutes):</label>
                     <InputNumber id="goaltime" @bind-Value="FocusSession.GoalTime" class="form-control" aria-required="true" />
                     <ValidationMessage For="() => FocusSession.GoalTime" class="text-danger" />
@@ -54,6 +60,9 @@ else
     [SupplyParameterFromForm]
     private FocusSession? FocusSession { get; set; }
 
+    [SupplyParameterFromForm]
+    private int DurationMinutes { get; set; }
+
     private string userId = "";
 
     protected override async Task OnInitializedAsync()
@@ -70,6 +79,10 @@ else
             {
                 NavigationManager.NotFound();
             }
+            if (FocusSession is not null)
+            {
+                DurationMinutes = (int)FocusSession.RecordedDuration.TotalMinutes;
+            }
         }
     }
 
@@ -85,13 +98,26 @@ else
             return;
         }
 
+        if (DurationMinutes < 0 || TimeSpan.FromMinutes(DurationMinutes) > duration)
+        {
+            var durationMessages = new ValidationMessageStore(editContext);
+            durationMessages.Add(() => DurationMinutes, "Duration must be between 0 minutes and the time between start and end");
+            editContext.NotifyValidationStateChanged();
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         var session = await context.FocusSession.FirstAsync(m => m.Id == FocusSession.Id && m.UserId == userId);
 
         session.StartTime = FocusSession.StartTime;
         session.EndTime = FocusSession.EndTime;
         session.GoalTime = FocusSession.GoalTime;
-        session.RecordedDuration = duration;
+
+        if (DurationMinutes != (int)session.RecordedDuration.TotalMinutes)
+        {
+            session.RecordedDuration = TimeSpan.FromMinutes(DurationMinutes);
+        }
+
         session.UpdatedBy = userId;
         session.DateUpdated = DateTime.Now;
 
