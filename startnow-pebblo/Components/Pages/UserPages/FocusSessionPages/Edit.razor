@@ -118,6 +118,29 @@ else
             session.RecordedDuration = TimeSpan.FromMinutes(DurationMinutes);
         }
 
+        var coinRows = await context.CoinTransaction.Where(c => c.FocusSessionId == session.Id).ToListAsync();
+        var coinsSoFar = 0;
+        foreach (var coinRow in coinRows)
+        {
+            coinsSoFar += coinRow.CoinValue;
+        }
+
+        var coinsNow = session.Status == SessionType.Abandoned ? DurationMinutes / 2 : DurationMinutes;
+        if (coinsNow != coinsSoFar)
+        {
+            context.CoinTransaction.Add(new CoinTransaction
+            {
+                UserId = userId,
+                Type = CoinTransactionType.FocusSessionAdjustment,
+                CoinValue = coinsNow - coinsSoFar,
+                FocusSessionId = session.Id,
+                CreatedBy = userId,
+                UpdatedBy = userId,
+                DateCreated = DateTime.Now,
+                DateUpdated = DateTime.Now
+            });
+        }
+
         session.UpdatedBy = userId;
         session.DateUpdated = DateTime.Now;
 
