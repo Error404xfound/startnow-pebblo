@@ -78,6 +78,24 @@
         context.FocusSession.Add(FocusSession);
 
         await context.SaveChangesAsync();
+
+        var coins = (int)duration.TotalMinutes;
+        if (coins > 0)
+        {
+            context.CoinTransaction.Add(new CoinTransaction
+            {
+                UserId = userId,
+                Type = CoinTransactionType.FocusSessionCompleted,
+                CoinValue = coins,
+                FocusSessionId = FocusSession.Id,
+                CreatedBy = userId,
+                UpdatedBy = userId,
+                DateCreated = DateTime.Now,
+                DateUpdated = DateTime.Now
+            });
+            await context.SaveChangesAsync();
+        }
+
         NavigationManager.NavigateTo("/focussessions");
     }
 }
