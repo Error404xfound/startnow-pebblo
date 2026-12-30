@@ -50,6 +50,7 @@ else
 
     private FocusSession? running;
     private string userId = "";
+    private TimeSpan maxFocus = TimeSpan.FromSeconds(86399);
 
     protected override async Task OnInitializedAsync()
     {
@@ -60,6 +61,12 @@ else
 
         using var context = DbFactory.CreateDbContext();
         running = await context.FocusSession.FirstOrDefaultAsync(m => m.UserId == userId && m.EndTime == null);
+
+        if (running is not null && DateTime.Now - running.StartTime >= maxFocus)
+        {
+            await CloseSession(context, running, maxFocus, SessionType.Abandoned);
+            running = null;
+        }
     }
 
     private async Task StartSession()
@@ -97,7 +104,14 @@ else
         var session = await context.FocusSession.FirstAsync(m => m.Id == running.Id && m.UserId == userId);
         var duration = DateTime.Now - session.StartTime;
 
-        await CloseSession(context, session, duration, SessionType.Completed);
+        if (duration >= maxFocus)
+        {
+            await CloseSession(context, session, maxFocus, SessionType.Abandoned);
+        }
+        else
+        {
+            await CloseSession(context, session, duration, SessionType.Completed);
+        }
         NavigationManager.NavigateTo("/focussessions");
     }
 
