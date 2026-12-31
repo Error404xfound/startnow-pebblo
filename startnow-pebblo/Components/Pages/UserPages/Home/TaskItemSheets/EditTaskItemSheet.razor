@@ -26,6 +26,12 @@
                         </Popover>
                     </div>
                 </div>
+
+                @if (estimatedTimeError is not null)
+                {
+                    <div class="validation-message">@estimatedTimeError</div>
+                }
+
                 <div class="task-meta-chips">
                     <label class="chip chip-task-meta chip-task-wrapper @GetPriorityClass() @GetChipClass(editingTask.Priority)">
                         <i class="ph-duotone ph-flag-banner" aria-hidden="true"></i>
@@ -149,6 +155,7 @@
     private bool deleting;
     private bool optionsOpen;
     private bool addingSubtask;
+    private string? estimatedTimeError;
 
     protected override void OnParametersSet()
     {
@@ -159,6 +166,7 @@
             editContext = new EditContext(editingTask);
             savedTitle = editingTask.Title;
             addingSubtask = false;
+            estimatedTimeError = null;
         }
         wasOpen = Open;
     }
@@ -221,10 +229,12 @@
     {
         if (editingTask.EstimatedTime != null && (editingTask.EstimatedTime < 1 || editingTask.EstimatedTime > 600))
         {
+            estimatedTimeError = "Estimated time must be between 1 and 600 minutes inclusive";
             editingTask.EstimatedTime = Item.EstimatedTime;
             return;
         }
 
+        estimatedTimeError = null;
         await OnSetEstimatedTime.InvokeAsync(editingTask.EstimatedTime);
     }
 
