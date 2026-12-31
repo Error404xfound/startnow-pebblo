@@ -66,6 +66,29 @@
     private async Task DeleteFocusSession()
     {
         using var context = DbFactory.CreateDbContext();
+
+        var coinRows = await context.CoinTransaction.Where(c => c.FocusSessionId == focussession!.Id).ToListAsync();
+        var coinsSoFar = 0;
+        foreach (var coinRow in coinRows)
+        {
+            coinsSoFar += coinRow.CoinValue;
+        }
+
+        if (coinsSoFar != 0)
+        {
+            context.CoinTransaction.Add(new CoinTransaction
+            {
+                UserId = focussession!.UserId,
+                Type = CoinTransactionType.FocusSessionReversal,
+                CoinValue = -coinsSoFar,
+                FocusSessionId = focussession.Id,
+                CreatedBy = focussession.UserId,
+                UpdatedBy = focussession.UserId,
+                DateCreated = DateTime.Now,
+                DateUpdated = DateTime.Now
+            });
+        }
+
         context.FocusSession.Remove(focussession!);
         await context.SaveChangesAsync();
         NavigationManager.NavigateTo("/focussessions");
